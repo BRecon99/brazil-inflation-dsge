@@ -1,0 +1,11 @@
+"year","selected_real_return_annual","selected_real_return_pct","source_selection","coverage","baseline_1968_1972_flag"
+1965,-0.019,-1.9,"Syvrud (1972), Table 4, real ORTN investor return","annual",FALSE
+1966,0.061,6.1,"Syvrud (1972), Table 4, real ORTN investor return","annual",FALSE
+1967,0.014,1.4,"Syvrud (1972), Table 4, real ORTN investor return","annual",FALSE
+1968,0.053,5.3,"Syvrud (1972), Table 4, real ORTN investor return","annual",TRUE
+1969,0.017,1.7,"Syvrud (1972), Table 4, real ORTN investor return","annual",TRUE
+1970,0.0393964794635373,3.93964794635373,"World Bank (1976) Annex 7 yields + Tesouro Table A.4.3 instrument weights","annual",TRUE
+1971,0.0600270067184066,6.00270067184066,"World Bank (1976) Annex 7 yields + Tesouro Table A.4.3 instrument weights","annual",TRUE
+1972,0.0380683677427194,3.80683677427194,"World Bank (1976) Annex 7 yields + Tesouro Table A.4.3 instrument weights","annual",TRUE
+1973,0.0154866839329373,1.54866839329373,"World Bank (1976) Annex 7 yields + Tesouro Table A.4.3 instrument weights","annual",FALSE
+1974,-0.00826398925179483,-0.826398925179483,"World Bank (1976) Annex 7 yields + Tesouro Table A.4.3 instrument weights","annual",FALSE

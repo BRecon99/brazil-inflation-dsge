@@ -1,0 +1,8 @@
+"dynare_name","symbol","block","classification","baseline_value","research_value","status","method","sample","raw_or_primary_data","source_or_literature","standard_error","shock_sd","notes"
+"kappa","κ","Price setting","Fixed / derived",0.0858333333,,"DEFERRED - NOT APPROVED FOR MODEL","kappa = ((1-theta)*(1-beta*theta))/theta",,,,,,"Re-derive with positive trend inflation and final pricing equations Prior research value, if present, is not promoted."
+"phiE","φ_E","Monetary policy","Estimated",0.65,,"DEFERRED - NOT APPROVED FOR MODEL",,,,,,,"Old model response to istar+rp; new phi_E is a distinct FX response Prior research value, if present, is not promoted."
+"eta_mc","η_mc","Money demand / MIU","Estimated",0.75,,"DEFERRED - NOT APPROVED FOR MODEL",,,,,,,"Derive from MIU once utility and units fixed Prior research value, if present, is not promoted."
+"eta_mi","η_mi","Money demand / MIU","Estimated",4,,"DEFERRED - NOT APPROVED FOR MODEL",,,,,,,"Derive from MIU once rate convention fixed Prior research value, if present, is not promoted."
+"money_y","M/PY","Money / steady state","Calibrated",0.08,,"DEFERRED - NOT APPROVED FOR MODEL",,,,,,,"Old money stock/GDP normalization differs or is unverified relative to mbar Prior research value, if present, is not promoted."
+"chi_m","chi_m","Structural audit",,,,"DEFERRED - NOT APPROVED FOR MODEL",,,,,,,"Money utility scale depends on steady-state normalization Prior research value, if present, is not promoted."
+"i_ss","i_ss","Structural audit",,,,"DEFERRED - NOT APPROVED FOR MODEL",,,,,,,"Reconcile beta, GammaY_ss and Pi_ss with Euler; archival returns are benchmarks Prior research value, if present, is not promoted."

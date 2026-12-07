@@ -1,1677 +1,203 @@
 # =============================================================================
-# 99_update_parameter_registry.R
+# 99_update_parameter_registry.R -- PRE-MODEL AUDIT CHECKPOINT (revision 2026-12-05)
+# Sole registry writer. Reads selected outputs, never re-estimates or edits Dynare.
+# Research values are candidates, not authorization to use them in the old model.
+# Run from repository root, after 01-14a. Base R only.
 # =============================================================================
-#
-# PURPOSE
-# -------
-# Sole writer of:
-#
-#   docs/parameter_registry.csv
-#
-# This script consolidates machine-readable parameter outputs produced by
-# Scripts 01-08. Parameter-estimation/calibration scripts must NOT write the
-# registry directly.
-#
-# ARCHITECTURE
-# ------------
-# Inputs:
-#   01 -> output/estimates/world_interest_rate_parameters.csv
-#   02 -> output/estimates/foreign_output_parameters.csv
-#   03 -> output/estimates/Pi_ss_calibration.csv
-#   04 -> output/estimates/fiscal_persistence_parameters.csv
-#   04i -> output/estimates/steady_state_fiscal_share_parameters.csv
-#   05 -> output/estimates/foreign_price_process_parameters.csv
-#   06 -> output/estimates/trade_steady_state_share_parameters.csv
-#   07 -> output/estimates/alpha_mu_lambda_s_parameters.csv
-#   08 -> output/estimates/external_financing_final_parameter_candidates.csv
-#
-# Registry cleanup:
-#   - keep canonical fiscal Dynare names:
-#       rhotau, rhoG, rhoIG
-#   - remove obsolete aliases:
-#       rho_tau, rho_g, rho_ig
-#   - remove phiDD completely
-#
-# SAFETY RULES
-# ------------
-#   - baseline_value is never modified for retained parameters.
-#   - exactly one registry row must exist for every target parameter.
-#   - Script 04i must use the corrected 1968-1972 baseline.
-#   - cH_y must be consistent with x_y, g_y and ig_y.
-#   - Script 04 annual rho is optional in the compact output; when absent,
-#     it is reconstructed for documentation as rho_quarterly^4.
-#   - lambda_s must be consistent with alpha and mu.
-#   - phiDD must not appear in Script 08 output.
-#
-# BASE R ONLY.
-# =============================================================================
-
-rm(list = ls())
-
-options(stringsAsFactors = FALSE)
-
-# =============================================================================
-# 0. PATHS
-# =============================================================================
-
-registry_file <- file.path(
-  "docs",
-  "parameter_registry.csv"
-)
-
-estimate_dir <- file.path(
-  "output",
-  "estimates"
-)
-
-files <- list(
-  world_rate = file.path(
-    estimate_dir,
-    "world_interest_rate_parameters.csv"
-  ),
-  foreign_output = file.path(
-    estimate_dir,
-    "foreign_output_parameters.csv"
-  ),
-  inflation = file.path(
-    estimate_dir,
-    "Pi_ss_calibration.csv"
-  ),
-  fiscal_persistence = file.path(
-    estimate_dir,
-    "fiscal_persistence_parameters.csv"
-  ),
-  fiscal_shares = file.path(
-    estimate_dir,
-    "steady_state_fiscal_share_parameters.csv"
-  ),
-  foreign_price = file.path(
-    estimate_dir,
-    "foreign_price_process_parameters.csv"
-  ),
-  trade_shares = file.path(
-    estimate_dir,
-    "trade_steady_state_share_parameters.csv"
-  ),
-  openness = file.path(
-    estimate_dir,
-    "alpha_mu_lambda_s_parameters.csv"
-  ),
-  external_financing = file.path(
-    estimate_dir,
-    "external_financing_final_parameter_candidates.csv"
-  )
-)
-
-if (!file.exists(registry_file)) {
-  stop(
-    "Cannot find ",
-    registry_file,
-    ". Open the project from the repository root."
-  )
-}
-
-missing_inputs <- names(files)[
-  !vapply(
-    files,
-    file.exists,
-    logical(1)
-  )
-]
-
-if (length(missing_inputs) > 0) {
-  stop(
-    "Missing parameter-output file(s):\n - ",
-    paste(
-      unlist(files[missing_inputs]),
-      collapse = "\n - "
-    ),
-    "\nRun the corresponding scripts before Script 99."
-  )
-}
-
-# =============================================================================
-# 1. HELPERS
-# =============================================================================
-
-read_project_csv <- function(path) {
-  read.csv(
-    path,
-    stringsAsFactors = FALSE,
-    check.names = FALSE,
-    na.strings = c("", "NA")
-  )
-}
-
-one_row <- function(
-    df,
-    key_col,
-    key_value,
-    source_label
-) {
-  
-  if (!(key_col %in% names(df))) {
-    stop(
-      source_label,
-      " does not contain required key column '",
-      key_col,
-      "'."
-    )
+local({
+  options(stringsAsFactors=FALSE, digits=15)
+  regfile <- 'docs/parameter_registry.csv'
+  est <- 'output/estimates'
+  out <- file.path(est,'script99')
+  model <- 'dynare/baseline/brazil_1964_1980_final_v1.mod'
+  paths <- c(world='world_interest_rate_parameters.csv',foreign_output='foreign_output_parameters.csv',
+             inflation='Pi_ss_calibration.csv',fiscal='fiscal_persistence_parameters.csv',
+             fiscal_shares='steady_state_fiscal_share_parameters.csv',foreign_price='foreign_price_process_parameters.csv',
+             trade_shares='trade_steady_state_share_parameters.csv',openness='alpha_mu_lambda_s_parameters.csv',
+             external='external_financing_final_parameter_candidates.csv',domestic='domestic_debt_parameters.csv',
+             money='money_parameters.csv',household='household_price_parameters.csv',
+             trade='script12/trade_elasticity_parameters_candidate.csv',monetary='script13/monetary_policy_parameters_candidate.csv',
+             productivity='script14/productivity_parameters_candidate.csv',fiscal_shocks='script14a/fiscal_shock_frequency_conversion.csv',
+             risk='script14a/risk_premium_scale_review.csv')
+  paths <- setNames(file.path(est,paths),names(paths))
+  check <- function(ok,msg) {if(!isTRUE(ok)) stop(msg,call.=FALSE); cat('PASS:',msg,'\n')}
+  read <- function(p) read.csv(p,check.names=FALSE,stringsAsFactors=FALSE,na.strings=c('','NA'),fileEncoding='UTF-8')
+  number <- function(x,label) {v<-suppressWarnings(as.numeric(x)); if(length(v)!=1L||!is.finite(v)) stop('Not a finite scalar: ',label,call.=FALSE); v}
+  near <- function(a,b,tol=1e-9) isTRUE(length(a)==length(b)&&all(is.finite(a))&&all(is.finite(b))&&all(abs(a-b)<=tol))
+  val <- function(r,cols,default=NA) {for(k in intersect(cols,names(r))) {v<-r[[k]][1]; if(length(v)&&!is.na(v)&&nzchar(trimws(as.character(v)))) return(v)}; default}
+  textval <- function(r,cols,default='') as.character(val(r,cols,default))
+  check(file.exists(regfile),'Registry exists at repository root')
+  check(all(file.exists(paths)),paste('Required candidate files exist; missing:',paste(paths[!file.exists(paths)],collapse='; ')))
+  check(file.exists(model),'Existing Dynare model found (read-only)')
+  hashes <- tools::md5sum(c(paths,model)); reg_hash <- tools::md5sum(regfile)
+  d <- lapply(paths,read)
+  registry <- read(regfile); original <- registry
+  required <- c('dynare_name','symbol','block','classification','baseline_value','research_value','status','method','sample','raw_or_primary_data','source_or_literature','standard_error','shock_sd','notes')
+  check(all(required%in%names(registry)),'Original registry schema preserved')
+  check(!anyNA(registry$dynare_name)&&all(nzchar(registry$dynare_name))&&!anyDuplicated(registry$dynare_name),'Unique original registry names')
+  for(k in c('baseline_value','research_value','standard_error','shock_sd')) {
+    z <- suppressWarnings(as.numeric(registry[[k]])); check(all(is.na(registry[[k]])|is.finite(z)),paste('Numeric registry column',k)); registry[[k]]<-z
   }
-  
-  idx <- which(
-    trimws(
-      as.character(
-        df[[key_col]]
-      )
-    ) == key_value
-  )
-  
-  if (length(idx) != 1) {
-    stop(
-      "Expected exactly one ",
-      key_value,
-      " row in ",
-      source_label,
-      "; found ",
-      length(idx),
-      "."
-    )
+  for(k in setdiff(required,c('baseline_value','research_value','standard_error','shock_sd'))) registry[[k]]<-as.character(registry[[k]])
+  obsolete <- c('rho_tau','rho_g','rho_ig','phiDD')
+  removed <- registry[registry$dynare_name%in%obsolete,,drop=FALSE]
+  registry <- registry[!registry$dynare_name%in%obsolete,,drop=FALSE]
+  # Names of candidate rows explicitly accepted below; no averaging or arbitrary selection.
+  used <- data.frame(source=character(),source_row=integer(),source_name=character(),registry_name=character(),value=double())
+  getrow <- function(src,key) {
+    t <- d[[src]]; keys <- intersect(c('dynare_name','parameter','name'),names(t))
+    if(!length(keys)) stop('No parameter key column in ',paths[[src]])
+    hits <- which(trimws(as.character(t[[keys[1]]]))==key)
+    if(length(hits)!=1) stop('Expected exactly one ',key,' in ',paths[[src]],'; found ',length(hits))
+    r <- t[hits,,drop=FALSE]; attr(r,'source_row')<-hits; r
   }
-  
-  df[idx, , drop = FALSE]
-}
-
-numeric_scalar <- function(
-    x,
-    label
-) {
-  
-  value <- suppressWarnings(
-    as.numeric(x)
-  )
-  
-  if (
-    length(value) != 1 ||
-    !is.finite(value)
-  ) {
-    stop(
-      label,
-      " is not one finite numeric value."
-    )
-  }
-  
-  value
-}
-
-first_existing_value <- function(
-    row,
-    candidates,
-    default = NULL
-) {
-  
-  found <- candidates[
-    candidates %in% names(row)
-  ]
-  
-  if (length(found) == 0) {
-    return(default)
-  }
-  
-  value <- row[[found[1]]][1]
-  
-  if (
-    length(value) == 0 ||
-    is.na(value)
-  ) {
-    return(default)
-  }
-  
-  value
-}
-
-set_if_requested <- function(
-    df,
-    idx,
-    column,
-    value
-) {
-  
-  if (
-    !is.null(value) &&
-    column %in% names(df)
-  ) {
-    df[idx, column] <- value
-  }
-  
-  df
-}
-
-# =============================================================================
-# 2. READ REGISTRY + CLEAN OBSOLETE ROWS
-# =============================================================================
-
-registry <- read_project_csv(
-  registry_file
-)
-
-required_registry_columns <- c(
-  "dynare_name",
-  "symbol",
-  "block",
-  "classification",
-  "baseline_value",
-  "research_value",
-  "status",
-  "method",
-  "sample",
-  "raw_or_primary_data",
-  "source_or_literature",
-  "standard_error",
-  "shock_sd",
-  "notes"
-)
-
-missing_registry_columns <- setdiff(
-  required_registry_columns,
-  names(registry)
-)
-
-if (length(missing_registry_columns) > 0) {
-  stop(
-    "Parameter registry is missing required column(s): ",
-    paste(
-      missing_registry_columns,
-      collapse = ", "
-    )
-  )
-}
-
-if (anyDuplicated(registry$dynare_name)) {
-  duplicated_names <- unique(
-    registry$dynare_name[
-      duplicated(registry$dynare_name)
-    ]
-  )
-  
-  stop(
-    "Registry contains duplicate exact dynare_name values before cleanup: ",
-    paste(
-      duplicated_names,
-      collapse = ", "
-    )
-  )
-}
-
-baseline_before <- setNames(
-  registry$baseline_value,
-  registry$dynare_name
-)
-
-obsolete_names <- c(
-  "rho_tau",
-  "rho_g",
-  "rho_ig",
-  "phiDD"
-)
-
-removed_rows <- registry[
-  registry$dynare_name %in% obsolete_names,
-  ,
-  drop = FALSE
-]
-
-registry <- registry[
-  !(registry$dynare_name %in% obsolete_names),
-  ,
-  drop = FALSE
-]
-
-row.names(registry) <- NULL
-
-# Canonical rows that must survive cleanup.
-canonical_fiscal <- c(
-  "rhotau",
-  "rhoG",
-  "rhoIG"
-)
-
-for (p in canonical_fiscal) {
-  if (sum(registry$dynare_name == p) != 1) {
-    stop(
-      "Expected exactly one canonical fiscal registry row for ",
-      p,
-      "."
-    )
-  }
-}
-
-if ("phiDD" %in% registry$dynare_name) {
-  stop("phiDD cleanup failed.")
-}
-
-# =============================================================================
-# 3. REGISTRY UPDATE HELPER
-# =============================================================================
-
-updated_names <- character(0)
-
-update_parameter <- function(
-    registry,
-    name,
-    value,
-    classification = NULL,
-    status = NULL,
-    method = NULL,
-    sample = NULL,
-    raw_or_primary_data = NULL,
-    source_or_literature = NULL,
-    standard_error = NULL,
-    shock_sd = NULL,
-    notes = NULL
-) {
-  
-  idx <- which(
-    registry$dynare_name == name
-  )
-  
-  if (length(idx) != 1) {
-    stop(
-      "Expected exactly one registry row for ",
-      name,
-      "; found ",
-      length(idx),
-      "."
-    )
-  }
-  
-  value <- numeric_scalar(
-    value,
-    paste0(name, " research value")
-  )
-  
-  registry$research_value[idx] <- value
-  
-  registry <- set_if_requested(
-    registry,
-    idx,
-    "classification",
-    classification
-  )
-  
-  registry <- set_if_requested(
-    registry,
-    idx,
-    "status",
-    status
-  )
-  
-  registry <- set_if_requested(
-    registry,
-    idx,
-    "method",
-    method
-  )
-  
-  registry <- set_if_requested(
-    registry,
-    idx,
-    "sample",
-    sample
-  )
-  
-  registry <- set_if_requested(
-    registry,
-    idx,
-    "raw_or_primary_data",
-    raw_or_primary_data
-  )
-  
-  registry <- set_if_requested(
-    registry,
-    idx,
-    "source_or_literature",
-    source_or_literature
-  )
-  
-  registry <- set_if_requested(
-    registry,
-    idx,
-    "standard_error",
-    standard_error
-  )
-  
-  registry <- set_if_requested(
-    registry,
-    idx,
-    "shock_sd",
-    shock_sd
-  )
-  
-  registry <- set_if_requested(
-    registry,
-    idx,
-    "notes",
-    notes
-  )
-  
-  updated_names <<- unique(
-    c(
-      updated_names,
-      name
-    )
-  )
-  
-  registry
-}
-
-# =============================================================================
-# 4. SCRIPT 01 — WORLD INTEREST RATE
-# =============================================================================
-
-world_rate <- read_project_csv(
-  files$world_rate
-)
-
-rhoiw <- one_row(
-  world_rate,
-  "dynare_name",
-  "rhoiw",
-  basename(files$world_rate)
-)
-
-rstar_ss <- one_row(
-  world_rate,
-  "dynare_name",
-  "rstar_ss",
-  basename(files$world_rate)
-)
-
-registry <- update_parameter(
-  registry,
-  "rhoiw",
-  rhoiw$estimate,
-  classification = "Estimated",
-  status = rhoiw$status,
-  method = rhoiw$method,
-  sample = rhoiw$sample,
-  raw_or_primary_data = "data/raw/TB3MS.csv",
-  source_or_literature = "FRED series TB3MS",
-  standard_error = rhoiw$standard_error,
-  shock_sd = rhoiw$shock_sd,
-  notes = paste(
-    rhoiw$notes,
-    "Robustness estimates: output/estimates/world_interest_rate_ar1.csv."
-  )
-)
-
-registry <- update_parameter(
-  registry,
-  "rstar_ss",
-  rstar_ss$estimate,
-  classification = "Fixed / derived",
-  status = rstar_ss$status,
-  method = rstar_ss$method,
-  sample = rstar_ss$sample,
-  raw_or_primary_data = "data/raw/TB3MS.csv",
-  source_or_literature = "FRED series TB3MS",
-  standard_error = NA_real_,
-  shock_sd = NA_real_,
-  notes = paste(
-    rstar_ss$notes,
-    "Derived from the same recommended pre-shock AR(1) used for rhoiw."
-  )
-)
-
-# =============================================================================
-# 5. SCRIPT 02 — FOREIGN OUTPUT
-# =============================================================================
-
-foreign_output <- read_project_csv(
-  files$foreign_output
-)
-
-rhoystar <- one_row(
-  foreign_output,
-  "dynare_name",
-  "rhoystar",
-  basename(files$foreign_output)
-)
-
-registry <- update_parameter(
-  registry,
-  "rhoystar",
-  rhoystar$estimate,
-  classification = "Estimated",
-  status = rhoystar$status,
-  method = rhoystar$method,
-  sample = rhoystar$sample,
-  raw_or_primary_data = "data/raw/GDPC1.csv",
-  source_or_literature = "FRED GDPC1 / U.S. Bureau of Economic Analysis",
-  standard_error = rhoystar$standard_error,
-  shock_sd = rhoystar$shock_sd,
-  notes = paste(
-    rhoystar$notes,
-    paste0(
-      "Detrending window: ",
-      rhoystar$detrending_sample,
-      ". Robustness estimates: output/estimates/foreign_output_ar1.csv."
-    )
-  )
-)
-
-# =============================================================================
-# 6. SCRIPT 03 — STEADY-STATE INFLATION
-# =============================================================================
-
-inflation <- read_project_csv(
-  files$inflation
-)
-
-if ("recommended_baseline" %in% names(inflation)) {
-  
-  baseline_inflation <- inflation[
-    toupper(
-      trimws(
-        as.character(
-          inflation$recommended_baseline
-        )
-      )
-    ) == "YES",
-    ,
-    drop = FALSE
-  ]
-  
-} else {
-  
-  baseline_inflation <- inflation[
-    inflation$sample == "1968Q1-1972Q4",
-    ,
-    drop = FALSE
-  ]
-}
-
-if (nrow(baseline_inflation) != 1) {
-  stop(
-    "Expected exactly one Script 03 baseline row for 1968Q1-1972Q4."
-  )
-}
-
-Pi_ss_value <- numeric_scalar(
-  baseline_inflation$Pi_ss,
-  "Pi_ss"
-)
-
-invPi_value <- numeric_scalar(
-  baseline_inflation$invPi,
-  "invPi"
-)
-
-if (
-  abs(
-    invPi_value -
-    1 / Pi_ss_value
-  ) > 1e-12
-) {
-  stop(
-    "Script 03 output fails invPi = 1/Pi_ss."
-  )
-}
-
-registry <- update_parameter(
-  registry,
-  "Pi_ss",
-  Pi_ss_value,
-  classification = "Calibrated",
-  status = "CALIBRATION COMPLETE",
-  method = "Geometric mean of quarterly gross IGPC-Mtb inflation",
-  sample = "1968Q1-1972Q4",
-  raw_or_primary_data = "data/raw/IGPC_ipeadata.csv",
-  source_or_literature = "IPEAdata / IGPC-Mtb series GAMMA12_IGPCMTB12",
-  standard_error = NA_real_,
-  shock_sd = NA_real_,
-  notes = paste(
-    "Recommended pre-oil-shock baseline.",
-    "Robustness windows: 1967Q1-1972Q4 and 1964Q1-1972Q4.",
-    "See output/estimates/Pi_ss_calibration.csv."
-  )
-)
-
-registry <- update_parameter(
-  registry,
-  "invPi",
-  invPi_value,
-  classification = "Fixed / derived",
-  status = "DERIVED FROM Pi_ss",
-  method = "invPi = 1 / Pi_ss",
-  sample = "Derived from Pi_ss",
-  raw_or_primary_data = "Derived from Pi_ss",
-  source_or_literature = "Model identity",
-  standard_error = NA_real_,
-  shock_sd = NA_real_,
-  notes = "Mechanically derived from calibrated Pi_ss; not independently estimated."
-)
-
-# =============================================================================
-# 7. SCRIPT 04 — FISCAL PERSISTENCE
-# =============================================================================
-
-fiscal_persistence <- read_project_csv(
-  files$fiscal_persistence
-)
-
-expected_fiscal_names <- c(
-  "rhotau",
-  "rhoG",
-  "rhoIG"
-)
-
-if (
-  !setequal(
-    trimws(
-      as.character(
-        fiscal_persistence$dynare_name
-      )
-    ),
-    expected_fiscal_names
-  )
-) {
-  stop(
-    paste(
-      "Script 04 output must use exactly canonical Dynare names:",
-      paste(expected_fiscal_names, collapse = ", "),
-      "and must not use rho_tau/rho_g/rho_ig."
-    )
-  )
-}
-
-fiscal_source_map <- list(
-  rhotau = list(
-    raw = "data/raw/fiscal_raw_1947_1980.csv",
-    source = "Brazil historical public-sector accounts; global tax burden / GDP",
-    note = "Regime-specific means; PAEG transition 1964-1967 excluded."
-  ),
-  rhoG = list(
-    raw = "data/raw/fiscal_raw_1947_1980.csv",
-    source = "Brazil historical public-sector accounts; government consumption / GDP",
-    note = "Separate 1947-1973 and 1974-1980 regime means."
-  ),
-  rhoIG = list(
-    raw = "data/raw/fiscal_raw_1947_1980.csv",
-    source = "Brazil historical public-sector accounts; government gross fixed capital formation / GDP",
-    note = "1979-1980 second-oil-shock/external-crisis boundary excluded."
-  )
-)
-
-for (p in expected_fiscal_names) {
-  
-  row <- one_row(
-    fiscal_persistence,
-    "dynare_name",
-    p,
-    basename(files$fiscal_persistence)
-  )
-  
-  quarterly_rho <- numeric_scalar(
-    first_existing_value(
-      row,
-      c(
-        "estimate",
-        "rho_quarterly_equivalent",
-        "rho_quarterly"
-      ),
-      NA_real_
-    ),
-    paste0(p, " quarterly estimate")
-  )
-  
-  quarterly_se_raw <- first_existing_value(
-    row,
-    c(
-      "standard_error",
-      "rho_quarterly_se",
-      "quarterly_standard_error"
-    ),
-    NA_real_
-  )
-  
-  quarterly_se <- suppressWarnings(
-    as.numeric(
-      quarterly_se_raw
-    )
-  )
-  
-  if (
-    length(quarterly_se) != 1 ||
-    !is.finite(quarterly_se)
-  ) {
-    quarterly_se <- NA_real_
-  }
-  
-  annual_rho_raw <- first_existing_value(
-    row,
-    c(
-      "annual_estimate",
-      "rho_annual",
-      "annual_rho"
-    ),
-    NA_real_
-  )
-  
-  annual_rho <- suppressWarnings(
-    as.numeric(
-      annual_rho_raw
-    )
-  )
-  
-  # Script 04 defines:
-  #
-  #   rho_quarterly = rho_annual^(1/4)
-  #
-  # Therefore, if the compact parameter-output file does not carry the
-  # annual estimate explicitly, recover it exactly from the accepted
-  # quarterly model-facing estimate. The annual value is used here only
-  # for documentation; it is NOT a separate registry parameter.
-  if (
-    length(annual_rho) != 1 ||
-    !is.finite(annual_rho)
-  ) {
-    annual_rho <- quarterly_rho^4
-  }
-  
-  fiscal_method <- first_existing_value(
-    row,
-    c("method"),
-    "Regime-adjusted annual AR(1); quarterly persistence = annual rho^(1/4)"
-  )
-  
-  fiscal_sample <- first_existing_value(
-    row,
-    c("sample"),
-    ""
-  )
-  
-  registry <- update_parameter(
-    registry,
-    p,
-    quarterly_rho,
-    classification = "Estimated",
-    status = "FIRST-STAGE ESTIMATE COMPLETE",
-    method = fiscal_method,
-    sample = fiscal_sample,
-    raw_or_primary_data = fiscal_source_map[[p]]$raw,
-    source_or_literature = fiscal_source_map[[p]]$source,
-    standard_error = quarterly_se,
-    shock_sd = NA_real_,
-    notes = paste0(
-      "Annual rho=",
-      format(
-        annual_rho,
-        digits = 8
-      ),
-      "; quarterly rho=",
-      format(
-        quarterly_rho,
-        digits = 12
-      ),
-      ". ",
-      fiscal_source_map[[p]]$note,
-      " Detailed results: output/estimates/fiscal_persistence_ar1.csv."
-    )
-  )
-}
-
-# =============================================================================
-# 8. SCRIPT 04i — FISCAL STEADY-STATE SHARES
-# =============================================================================
-
-fiscal_shares <- read_project_csv(
-  files$fiscal_shares
-)
-
-for (p in c("g_y", "ig_y")) {
-  
-  row <- one_row(
-    fiscal_shares,
-    "dynare_name",
-    p,
-    basename(files$fiscal_shares)
-  )
-  
-  if (
-    !("sample" %in% names(row)) ||
-    trimws(
-      as.character(
-        row$sample[1]
-      )
-    ) != "1968-1972"
-  ) {
-    stop(
-      "Script 04i output for ",
-      p,
-      " is not using the corrected 1968-1972 baseline."
-    )
-  }
-}
-
-g_y_row <- one_row(
-  fiscal_shares,
-  "dynare_name",
-  "g_y",
-  basename(files$fiscal_shares)
-)
-
-ig_y_row <- one_row(
-  fiscal_shares,
-  "dynare_name",
-  "ig_y",
-  basename(files$fiscal_shares)
-)
-
-g_y_value <- numeric_scalar(
-  g_y_row$estimate,
-  "g_y"
-)
-
-ig_y_value <- numeric_scalar(
-  ig_y_row$estimate,
-  "ig_y"
-)
-
-if (abs(g_y_value - 0.110279410789871) > 1e-10) {
-  stop(
-    "g_y differs from the accepted corrected 1968-1972 value."
-  )
-}
-
-if (abs(ig_y_value - 0.044702876856991) > 1e-10) {
-  stop(
-    "ig_y differs from the accepted corrected 1968-1972 value."
-  )
-}
-
-registry <- update_parameter(
-  registry,
-  "g_y",
-  g_y_value,
-  classification = "Calibrated",
-  status = "CALIBRATION COMPLETE",
-  method = g_y_row$method,
-  sample = "1968-1972",
-  raw_or_primary_data = "data/raw/fiscal_raw_1947_1980.csv",
-  source_or_literature = "Brazil historical public-sector accounts; government consumption / GDP",
-  standard_error = NA_real_,
-  shock_sd = NA_real_,
-  notes = paste0(
-    "Preferred baseline uses 1968-1972. ",
-    "Mean percent of GDP=",
-    format(
-      first_existing_value(
-        g_y_row,
-        c("mean_percent_gdp"),
-        100 * g_y_value
-      ),
-      digits = 8
-    ),
-    ". 1968-1973 retained only as robustness."
-  )
-)
-
-registry <- update_parameter(
-  registry,
-  "ig_y",
-  ig_y_value,
-  classification = "Calibrated",
-  status = "CALIBRATION COMPLETE",
-  method = ig_y_row$method,
-  sample = "1968-1972",
-  raw_or_primary_data = "data/raw/fiscal_raw_1947_1980.csv",
-  source_or_literature = "Brazil historical public-sector accounts; government gross fixed capital formation / GDP",
-  standard_error = NA_real_,
-  shock_sd = NA_real_,
-  notes = paste0(
-    "Preferred baseline uses 1968-1972. ",
-    "Mean percent of GDP=",
-    format(
-      first_existing_value(
-        ig_y_row,
-        c("mean_percent_gdp"),
-        100 * ig_y_value
-      ),
-      digits = 8
-    ),
-    ". 1968-1973 retained only as robustness."
-  )
-)
-
-# =============================================================================
-# 9. SCRIPT 05 — FOREIGN PRICE PROCESS
-# =============================================================================
-
-foreign_price <- read_project_csv(
-  files$foreign_price
-)
-
-rhoF <- one_row(
-  foreign_price,
-  "dynare_name",
-  "rhoF",
-  basename(files$foreign_price)
-)
-
-registry <- update_parameter(
-  registry,
-  "rhoF",
-  rhoF$estimate,
-  classification = "Estimated",
-  status = rhoF$status,
-  method = rhoF$method,
-  sample = rhoF$sample,
-  raw_or_primary_data = rhoF$raw_or_primary_data,
-  source_or_literature = rhoF$source_or_literature,
-  standard_error = rhoF$standard_error,
-  shock_sd = rhoF$shock_sd,
-  notes = rhoF$notes
-)
-
-# =============================================================================
-# 10. SCRIPT 06 — TRADE / STEADY-STATE SHARES
-# =============================================================================
-
-trade_shares <- read_project_csv(
-  files$trade_shares
-)
-
-for (p in c("x_y", "cf_y", "z_y", "cH_y")) {
-  
-  row <- one_row(
-    trade_shares,
-    "parameter",
-    p,
-    basename(files$trade_shares)
-  )
-  
-  value <- numeric_scalar(
-    row$value,
-    p
-  )
-  
-  classification <- if (p == "cH_y") {
-    "Derived"
-  } else {
-    "Calibrated"
-  }
-  
-  status <- if (p == "cH_y") {
-    "DERIVED FROM CORRECTED STEADY-STATE SHARES"
-  } else {
-    "CALIBRATION COMPLETE"
-  }
-  
-  source_text <- if (p == "x_y") {
-    "IBGE historical national accounts I.2.1"
-  } else if (p == "cH_y") {
-    "Script 06 identity using x_y plus Script 04i g_y and ig_y"
-  } else {
-    "IBGE historical national accounts I.2.1; Doellinger et al. (1974), Table VI.2"
-  }
-  
-  registry <- update_parameter(
-    registry,
-    p,
-    value,
-    classification = classification,
-    status = status,
-    method = row$method,
-    sample = row$sample,
-    raw_or_primary_data = source_text,
-    source_or_literature = source_text,
-    standard_error = NA_real_,
-    shock_sd = NA_real_,
-    notes = first_existing_value(
-      row,
-      c("interpretation"),
-      ""
-    )
-  )
-}
-
-x_y_value <- numeric_scalar(
-  one_row(
-    trade_shares,
-    "parameter",
-    "x_y",
-    basename(files$trade_shares)
-  )$value,
-  "x_y"
-)
-
-cH_y_value <- numeric_scalar(
-  one_row(
-    trade_shares,
-    "parameter",
-    "cH_y",
-    basename(files$trade_shares)
-  )$value,
-  "cH_y"
-)
-
-cH_identity <- 1 -
-  x_y_value -
-  g_y_value -
-  ig_y_value
-
-if (
-  abs(
-    cH_y_value -
-    cH_identity
-  ) > 1e-10
-) {
-  stop(
-    "cH_y fails the identity 1 - x_y - g_y - ig_y."
-  )
-}
-
-if (
-  abs(
-    cH_y_value -
-    0.7781620666
-  ) > 1e-8
-) {
-  stop(
-    "cH_y differs from the accepted corrected target near 0.7781620666."
-  )
-}
-
-# =============================================================================
-# 11. SCRIPT 07 — alpha, mu, lambda_s
-# =============================================================================
-
-openness <- read_project_csv(
-  files$openness
-)
-
-for (p in c("alpha", "mu", "lambda_s")) {
-  
-  row <- one_row(
-    openness,
-    "parameter",
-    p,
-    basename(files$openness)
-  )
-  
-  registry <- update_parameter(
-    registry,
-    p,
-    row$value,
-    classification = row$classification,
-    status = if (p == "lambda_s") {
-      "DERIVED FROM alpha AND mu"
-    } else {
-      "CALIBRATION COMPLETE"
-    },
-    method = row$method,
-    sample = row$sample,
-    raw_or_primary_data = if (p == "alpha") {
-      "Script 06 trade shares + IBGE household/private consumption"
-    } else if (p == "mu") {
-      "Script 06 z_y + Miebach & Marquetti (2022) labor-share transcription"
-    } else {
-      "Derived from Script 07 alpha and mu"
-    },
-    source_or_literature = if (p == "mu") {
-      "Doellinger et al. (1974); Miebach & Marquetti (2022)"
-    } else {
-      "IBGE historical national accounts; current model algebra"
-    },
-    standard_error = NA_real_,
-    shock_sd = NA_real_,
-    notes = if (p == "lambda_s") {
-      "Exact model identity lambda_s = mu + (1-mu)*alpha."
-    } else {
-      "Baseline calibration sample: 1968-1972."
+  put <- function(name,x,src,r,source_name=name,block='',class=NULL,note='',sd=NULL,se=NULL,status='RESEARCH CANDIDATE - STRUCTURAL AUDIT PENDING',method=NULL) {
+    x <- number(x,name)
+    idx<-match(name,registry$dynare_name)
+    if(is.na(idx)) {
+      blank<-registry[NA_integer_,,drop=FALSE]; blank$dynare_name<-name; blank$symbol<-name; blank$block<-block
+      registry<<-rbind(registry,blank); idx<-nrow(registry)
     }
-  )
-}
-
-alpha_value <- numeric_scalar(
-  one_row(
-    openness,
-    "parameter",
-    "alpha",
-    basename(files$openness)
-  )$value,
-  "alpha"
-)
-
-mu_value <- numeric_scalar(
-  one_row(
-    openness,
-    "parameter",
-    "mu",
-    basename(files$openness)
-  )$value,
-  "mu"
-)
-
-lambda_s_value <- numeric_scalar(
-  one_row(
-    openness,
-    "parameter",
-    "lambda_s",
-    basename(files$openness)
-  )$value,
-  "lambda_s"
-)
-
-lambda_identity <- mu_value +
-  (1 - mu_value) *
-  alpha_value
-
-if (
-  abs(
-    lambda_s_value -
-    lambda_identity
-  ) > 1e-10
-) {
-  stop(
-    "lambda_s fails the identity mu + (1-mu)*alpha."
-  )
-}
-
-# =============================================================================
-# 12. SCRIPT 08 — EXTERNAL DEBT / FINANCING WEDGE
-# =============================================================================
-
-external_financing <- read_project_csv(
-  files$external_financing
-)
-
-if (
-  "phiDD" %in%
-  trimws(
-    as.character(
-      external_financing$parameter
-    )
-  )
-) {
-  stop(
-    "phiDD still appears in Script 08 parameter output."
-  )
-}
-
-dbar_row <- one_row(
-  external_financing,
-  "parameter",
-  "dbar",
-  basename(files$external_financing)
-)
-
-phiD_row <- one_row(
-  external_financing,
-  "parameter",
-  "phiD",
-  basename(files$external_financing)
-)
-
-dbar_value <- numeric_scalar(
-  dbar_row$value,
-  "dbar"
-)
-
-phiD_value <- numeric_scalar(
-  phiD_row$value,
-  "phiD"
-)
-
-if (
-  abs(
-    dbar_value -
-    0.06203431
-  ) > 1e-7
-) {
-  stop(
-    "dbar differs from the accepted 1970-1972 net-debt/GDP baseline."
-  )
-}
-
-if (
-  abs(
-    phiD_value -
-    0.001
-  ) > 1e-12
-) {
-  stop(
-    "phiD differs from the accepted quarterly literature calibration 0.001."
-  )
-}
-
-registry <- update_parameter(
-  registry,
-  "dbar",
-  dbar_value,
-  classification = "Calibrated",
-  status = "CALIBRATION COMPLETE",
-  method = "Arithmetic mean of net external debt/GDP over 1970-1972",
-  sample = "1970-1972",
-  raw_or_primary_data = "data/processed/brazil_external_debt_master_1964_1980.csv",
-  source_or_literature = "Serra (1982); Bresser-Pereira (1983); BCB historical external-debt database",
-  standard_error = NA_real_,
-  shock_sd = NA_real_,
-  notes = "Net external debt/GDP baseline; gross debt/GDP retained as robustness."
-)
-
-registry <- update_parameter(
-  registry,
-  "phiD",
-  phiD_value,
-  classification = "Calibrated",
-  status = "LITERATURE CALIBRATION COMPLETE",
-  method = "Quarterly small-open-economy debt-elastic premium calibration",
-  sample = "Structural quarterly calibration",
-  raw_or_primary_data = "Not estimated from the short 1970s Brazil spread sample",
-  source_or_literature = "Schmitt-Grohe & Uribe-style small SOE debt-elastic premium calibration",
-  standard_error = NA_real_,
-  shock_sd = NA_real_,
-  notes = paste(
-    "Stationarity / long-run debt-discipline parameter.",
-    "Sensitivity values: 0.0001 and 0.01.",
-    "Historical financing variation is disciplined through eps_rp."
-  )
-)
-
-# =============================================================================
-# 13. FINAL SAFETY CHECKS
-# =============================================================================
-
-# No obsolete aliases or phiDD.
-for (p in obsolete_names) {
-  if (p %in% registry$dynare_name) {
-    stop(
-      "Obsolete registry row still present: ",
-      p
-    )
+    registry$research_value[idx]<<-x
+    registry$classification[idx]<<-if(is.null(class)) textval(r,c('classification','parameter_type'),'Research candidate') else class
+    registry$status[idx]<<-status
+    registry$method[idx]<<-if(is.null(method)) textval(r,c('method','justification','interpretation'),'See selected source row') else method
+    registry$sample[idx]<<-textval(r,'sample','See source output')
+    registry$raw_or_primary_data[idx]<<-textval(r,c('raw_or_primary_data','source_file'),paths[[src]])
+    registry$source_or_literature[idx]<<-textval(r,c('source_or_literature','source','literature'),paths[[src]])
+    registry$standard_error[idx]<<-if(is.null(se)) suppressWarnings(as.numeric(val(r,'standard_error',NA_real_))) else se
+    registry$shock_sd[idx]<<-if(is.null(sd)) suppressWarnings(as.numeric(val(r,'shock_sd',NA_real_))) else sd
+    registry$notes[idx]<<-paste(c(textval(r,c('notes','note','justification','interpretation')),note,paste('Selected source:',paths[[src]],'; source name:',source_name)),collapse=' | ')
+    used<<-rbind(used,data.frame(source=paths[[src]],source_row=if(is.null(attr(r,'source_row'))) NA_integer_ else attr(r,'source_row'),source_name=source_name,registry_name=name,value=x))
   }
-}
-
-# No exact duplicate Dynare names.
-if (anyDuplicated(registry$dynare_name)) {
-  stop(
-    "Duplicate dynare_name values remain after consolidation."
-  )
-}
-
-# Every updated parameter must be unique.
-for (p in updated_names) {
-  if (sum(registry$dynare_name == p) != 1) {
-    stop(
-      "Updated parameter is not unique in final registry: ",
-      p
-    )
+  take <- function(src,key,target=key,expected=NULL,block='',note='',class=NULL,sd=NULL,se=NULL,status='RESEARCH CANDIDATE - STRUCTURAL AUDIT PENDING') {
+    r<-getrow(src,key); x<-number(val(r,c('estimate','value','research_value','baseline_value','selected_value','candidate_value','calibrated_value','baseline'),NA_real_),paste(src,key))
+    if(!is.null(expected)) check(near(x,expected,1e-7),paste('Accepted checkpoint',key))
+    put(target,x,src,r,key,block,class,note,sd,se,status); invisible(x)
   }
-}
-
-# baseline_value must not change for retained rows.
-baseline_after <- setNames(
-  registry$baseline_value,
-  registry$dynare_name
-)
-
-retained_before_names <- intersect(
-  names(baseline_before),
-  names(baseline_after)
-)
-
-if (
-  !isTRUE(
-    all.equal(
-      baseline_before[retained_before_names],
-      baseline_after[retained_before_names],
-      check.attributes = FALSE
-    )
-  )
-) {
-  stop(
-    paste(
-      "SAFETY FAILURE: baseline_value changed for one or more retained",
-      "registry parameters. Registry was NOT saved."
-    )
-  )
-}
-
-# Hard target checks for the corrected fiscal/trade architecture.
-final_value <- function(name) {
-  idx <- which(
-    registry$dynare_name == name
-  )
-  
-  numeric_scalar(
-    registry$research_value[idx],
-    paste0(name, " final registry value")
-  )
-}
-
-target_checks <- c(
-  Pi_ss = 1.048995251092,
-  invPi = 0.953293162156,
-  rhotau = 0.902332736768704,
-  rhoG = 0.697503334451888,
-  rhoIG = 0.864304193118051,
-  g_y = 0.110279410789871,
-  ig_y = 0.044702876856991,
-  cH_y = 0.7781620666,
-  rhoF = 0.723969948147,
-  alpha = 0.01513018,
-  mu = 0.06827873,
-  lambda_s = 0.08237584,
-  phiD = 0.001
-)
-
-target_tolerance <- c(
-  Pi_ss = 1e-10,
-  invPi = 1e-10,
-  rhotau = 1e-12,
-  rhoG = 1e-12,
-  rhoIG = 1e-12,
-  g_y = 1e-12,
-  ig_y = 1e-12,
-  cH_y = 1e-8,
-  rhoF = 1e-12,
-  alpha = 1e-7,
-  mu = 1e-7,
-  lambda_s = 1e-7,
-  phiD = 1e-12
-)
-
-for (p in names(target_checks)) {
-  
-  observed <- final_value(p)
-  
-  if (
-    abs(
-      observed -
-      target_checks[p]
-    ) >
-    target_tolerance[p]
-  ) {
-    stop(
-      "Final target check failed for ",
-      p,
-      ": observed=",
-      format(observed, digits = 15),
-      ", expected approximately=",
-      format(target_checks[p], digits = 15),
-      "."
-    )
+  # Scripts 01-08: preserve previously accepted definitions and values.
+  take('world','rhoiw',block='Foreign shocks',note='Quarterly effective rate; verify final rate convention')
+  take('world','rstar_ss',block='Foreign shocks',note='Derived from selected pre-shock AR(1)')
+  take('foreign_output','rhoystar',block='Foreign activity',note='Script 02 retained; Script 14 US GDP regressions are robustness only')
+  inf<-d$inflation
+  ix<-if('recommended_baseline'%in%names(inf)) which(toupper(trimws(inf$recommended_baseline))=='YES') else which(inf$sample=='1968Q1-1972Q4')
+  check(length(ix)==1L,'Unique inflation baseline'); ir<-inf[ix,,drop=FALSE]; attr(ir,'source_row')<-ix
+  check(identical(as.character(ir$sample),'1968Q1-1972Q4'),'Inflation sample 1968Q1-1972Q4')
+  pi<-number(ir$Pi_ss,'Pi_ss'); inv<-number(ir$invPi,'invPi')
+  check(near(pi,1.048995251092)&&near(inv,1/pi,1e-12),'Inflation anchor and inverse identity')
+  put('Pi_ss',pi,'inflation',ir,block='Inflation / steady state',class='Historical calibration',method='Geometric mean quarterly gross IGPC inflation')
+  put('invPi',inv,'inflation',ir,block='Inflation / steady state',class='Derived',method='1 / Pi_ss')
+  check(setequal(d$fiscal$dynare_name,c('rhotau','rhoG','rhoIG')),'Canonical fiscal names in source')
+  fs<-d$fiscal_shocks
+  check(all(c('persistence_name','point_rho','point_sd_share','average_rho','average_sd_share')%in%names(fs)),'14a fiscal conversion schema')
+  for(k in c('rhotau','rhoG','rhoIG')) {
+    j<-which(fs$persistence_name==k); check(length(j)==1L,paste('Unique fiscal conversion',k))
+    q<-number(fs$point_rho[j],k); s<-number(fs$point_sd_share[j],paste(k,'SD'))
+    check(q>0&&q<1&&s>0,paste('Admissible fiscal pair',k))
+    take('fiscal',k,expected=q,sd=s,note=paste('Conditional endpoint mapping; shock_sd in quarterly decimal GDP-share units. Source:',paths[['fiscal_shocks']],'; paired annual-average alternative:',fs$average_rho[j],fs$average_sd_share[j]))
   }
-}
-
-# =============================================================================
-# 14. SAVE REGISTRY + AUDIT OUTPUT
-# =============================================================================
-
-write.csv(
-  registry,
-  registry_file,
-  row.names = FALSE,
-  na = ""
-)
-
-audit_rows <- registry[
-  registry$dynare_name %in% updated_names,
-  c(
-    "dynare_name",
-    "classification",
-    "baseline_value",
-    "research_value",
-    "status",
-    "sample",
-    "standard_error",
-    "shock_sd"
-  ),
-  drop = FALSE
-]
-
-audit_rows <- audit_rows[
-  match(
-    updated_names,
-    audit_rows$dynare_name
-  ),
-  ,
-  drop = FALSE
-]
-
-write.csv(
-  audit_rows,
-  file.path(
-    estimate_dir,
-    "parameter_registry_update_audit.csv"
-  ),
-  row.names = FALSE,
-  na = ""
-)
-
-# Remove obsolete legacy output if present.
-obsolete_file <- file.path(
-  estimate_dir,
-  "rhoiw_for_dynare.csv"
-)
-
-if (file.exists(obsolete_file)) {
-  removed <- file.remove(
-    obsolete_file
-  )
-  
-  if (!removed) {
-    warning(
-      "Could not remove obsolete file: ",
-      obsolete_file
-    )
+  for(k in c('g_y','ig_y')) {
+    r<-getrow('fiscal_shares',k); check(textval(r,'sample')=='1968-1972',paste(k,'correct pre-shock window'))
+    take('fiscal_shares',k,expected=c(g_y=.110279410789871,ig_y=.044702876856991)[[k]])
   }
-}
-
-# =============================================================================
-# 15. CONSOLE REPORT
-# =============================================================================
-
-cat(
-  "\n============================================================\n"
-)
-
-cat(
-  "SCRIPT 99: PARAMETER REGISTRY CONSOLIDATION COMPLETE\n"
-)
-
-cat(
-  "============================================================\n\n"
-)
-
-cat(
-  "Registry writer architecture:\n"
-)
-
-cat(
-  " - Script 99 is the sole writer of docs/parameter_registry.csv\n\n"
-)
-
-cat(
-  "Removed obsolete registry rows:\n"
-)
-
-if (nrow(removed_rows) > 0) {
-  print(
-    removed_rows[
-      ,
-      c(
-        "dynare_name",
-        "research_value"
-      ),
-      drop = FALSE
-    ],
-    row.names = FALSE
-  )
-} else {
-  cat(
-    " - none were present\n"
-  )
-}
-
-cat(
-  "\nUpdated / consolidated research parameters:\n\n"
-)
-
-print(
-  audit_rows,
-  row.names = FALSE,
-  digits = 12
-)
-
-cat(
-  "\nKey corrected values:\n"
-)
-
-cat(
-  sprintf(
-    " Pi_ss  = %.12f\n",
-    final_value("Pi_ss")
-  )
-)
-
-cat(
-  sprintf(
-    " invPi  = %.12f\n",
-    final_value("invPi")
-  )
-)
-
-cat(
-  sprintf(
-    " rhotau = %.15f\n",
-    final_value("rhotau")
-  )
-)
-
-cat(
-  sprintf(
-    " rhoG   = %.15f\n",
-    final_value("rhoG")
-  )
-)
-
-cat(
-  sprintf(
-    " rhoIG  = %.15f\n",
-    final_value("rhoIG")
-  )
-)
-
-cat(
-  sprintf(
-    " g_y    = %.15f\n",
-    final_value("g_y")
-  )
-)
-
-cat(
-  sprintf(
-    " ig_y   = %.15f\n",
-    final_value("ig_y")
-  )
-)
-
-cat(
-  sprintf(
-    " cH_y   = %.12f\n",
-    final_value("cH_y")
-  )
-)
-
-cat(
-  sprintf(
-    " rhoF   = %.12f\n",
-    final_value("rhoF")
-  )
-)
-
-cat(
-  sprintf(
-    " alpha  = %.12f\n",
-    final_value("alpha")
-  )
-)
-
-cat(
-  sprintf(
-    " mu     = %.12f\n",
-    final_value("mu")
-  )
-)
-
-cat(
-  sprintf(
-    " lambda_s = %.12f\n",
-    final_value("lambda_s")
-  )
-)
-
-cat(
-  sprintf(
-    " dbar   = %.12f\n",
-    final_value("dbar")
-  )
-)
-
-cat(
-  sprintf(
-    " phiD   = %.12f\n",
-    final_value("phiD")
-  )
-)
-
-cat(
-  "\nSafety checks passed:\n"
-)
-
-cat(
-  " - baseline_value unchanged for every retained registry row\n"
-)
-
-cat(
-  " - rho_tau / rho_g / rho_ig removed\n"
-)
-
-cat(
-  " - rhotau / rhoG / rhoIG retained as canonical names\n"
-)
-
-cat(
-  " - phiDD removed\n"
-)
-
-cat(
-  " - corrected 1968-1972 fiscal-share baseline enforced\n"
-)
-
-cat(
-  " - cH_y identity verified\n"
-)
-
-cat(
-  " - lambda_s identity verified\n"
-)
-
-cat(
-  "\nFiles written:\n"
-)
-
-cat(
-  " - docs/parameter_registry.csv\n"
-)
-
-cat(
-  " - output/estimates/parameter_registry_update_audit.csv\n"
-)
-
-cat(
-  "\n============================================================\n"
-)
+  if(any(vapply(c('dynare_name','parameter','name'),function(k) k%in%names(d$fiscal_shares)&&'tau_y'%in%d$fiscal_shares[[k]],logical(1)))) take('fiscal_shares','tau_y',block='Fiscal steady state',note='Tax/GDP normalization to review')
+  take('foreign_price','rhoF',expected=.723969948147024,note='Quarterly foreign price process; imported-input wedge and units pending')
+  for(k in c('x_y','cf_y','z_y','cH_y')) take('trade_shares',k)
+  for(k in c('alpha','mu','lambda_s')) take('openness',k,note='Old Cobb-Douglas/relative-price architecture; rederive under CES before use')
+  check(!'phiDD'%in%d$external$parameter,'No obsolete phiDD in selected Script 08 output')
+  take('external','dbar',expected=.0620343144288253,note='Net external debt/GDP; timing and denominator review')
+  take('external','phiD',expected=.001,note='Stationarity calibration, not Brazil-specific estimated causal slope')
+  get <- function(k,col='research_value') {i<-match(k,registry$dynare_name); if(is.na(i)) return(NA_real_); registry[[col]][i]}
+  check(near(get('cH_y'),1-get('x_y')-get('g_y')-get('ig_y'),1e-10),'Existing domestic output share identity (audit pending)')
+  check(near(get('lambda_s'),get('mu')+(1-get('mu'))*get('alpha'),1e-10),'Existing marginal-cost coefficient identity (audit pending)')
+  # 09-11: only named selected rows. Never substitute a robustness estimate.
+  take('domestic','bbar',expected=.045644106189,block='Domestic debt',note='Debt/GDP denominator and coverage to audit')
+  take('domestic','rdom_ss',expected=.010191413285,block='Domestic debt',note='Rate and debt-service normalization to audit')
+  take('money','mbar',expected=.249407431889,block='Money and seigniorage',note='Keep distinct from old money_y until stock/flow GDP denominator is reconciled')
+  take('money','GammaY_ss',expected=1.015823808392,block='Steady-state growth',note='Growth convention to reconcile with Euler and debt equations')
+  for(k in c('beta','sigma','varphi','nu','theta','epsilon')) {
+    ex<-c(beta=.98,sigma=1.3,varphi=1,nu=1.3,theta=.541343375,epsilon=6)[[k]]
+    take('household',k,expected=ex,block='Households / price setting',note='Literature candidate; positive trend inflation, growth and MIU mapping pending')
+  }
+  # Preserve any explicitly supplied indexation candidate, without endorsing its architecture.
+  hkeys<-intersect(c('dynare_name','parameter','name'),names(d$household))
+  hk<-intersect(c('gammaI','gamma_I'),as.character(d$household[[hkeys[1]]]))
+  check(length(hk)<=1,'At most one household indexation candidate name')
+  if(length(hk)==1) {
+    hr<-getrow('household',hk); hv<-suppressWarnings(as.numeric(val(hr,c('estimate','value','research_value'),NA_real_)))
+    if(length(hv)==1&&is.finite(hv)) {
+      check(hv>=0&&hv<=1,'Indexation candidate admissible')
+      put('gammaI',hv,'household',hr,hk,block='Price setting / indexation',note='Preserve literature/indexation scenario only; Paper I inclusion pending')
+    }
+  }
+  # 12-14a: names map only when economic objects agree.
+  for(k in c('eta','eta_x','xi_x','eta_z')) take('trade',k,expected=c(eta=1,eta_x=.7,xi_x=2,eta_z=.3)[[k]],block='Trade / production')
+  take('monetary','rho_i','rhoi',expected=.8,block='Monetary policy')
+  take('monetary','phi_pi','phiPi',expected=.5,block='Monetary policy',note='Long-run smoothed-rule response; not identified structural coefficient')
+  take('monetary','phi_y',expected=0,block='Monetary policy',note='Unidentified neutral scenario')
+  take('monetary','phi_E',expected=0,block='Monetary policy',note='Direct FX depreciation response; NOT old phiE on istar+rp')
+  take('monetary','sigma_i',expected=.014,block='Monetary policy',note='Reduced-form scale, additive shock outside smoothing; decimal log-rate units')
+  take('productivity','rho_a','rhoa',expected=.85,block='Technology',note='Annual-average proxy-based quarterly candidate')
+  take('productivity','sigma_a',expected=.02,block='Technology',note='Quarterly log productivity innovation candidate')
+  # No mapping of phi_E to old phiE, mbar to money_y, or nu to old MIU coefficients.
+  deferred<-c(phiE='Old model response to istar+rp; new phi_E is a distinct FX response',money_y='Old money stock/GDP normalization differs or is unverified relative to mbar',eta_mc='Derive from MIU once utility and units fixed',eta_mi='Derive from MIU once rate convention fixed',gammaI='Paper I indexation architecture undecided; do not promote legacy baseline',kappa='Re-derive with positive trend inflation and final pricing equations',chi_m='Money utility scale depends on steady-state normalization',i_ss='Reconcile beta, GammaY_ss and Pi_ss with Euler; archival returns are benchmarks')
+  for(k in setdiff(names(deferred),used$registry_name)) {
+    idx<-match(k,registry$dynare_name)
+    if(is.na(idx)) {blank<-registry[NA_integer_,,drop=FALSE];blank$dynare_name<-k;blank$symbol<-k;blank$block<-'Structural audit';registry<-rbind(registry,blank);idx<-nrow(registry)}
+    # Preserve any previous research value as historical information, never label it selected.
+    registry$status[idx]<-'DEFERRED - NOT APPROVED FOR MODEL'
+    registry$notes[idx]<-paste(deferred[[k]],'Prior research value, if present, is not promoted.')
+  }
+  # Shock-scale crosswalk; old stderr values are for comparison, not overwritten.
+  shock<-data.frame(shock=c('eps_pf','eps_iw','eps_rp','eps_i','eps_ig','eps_g','eps_tau','eps_a','eps_ystar'),
+                    parameter=c('rhoF','rhoiw','phiD','sigma_i','rhoIG','rhoG','rhotau','sigma_a','rhoystar'),
+                    candidate_sd=c(get('rhoF','shock_sd'),get('rhoiw','shock_sd'),.005,get('sigma_i'),get('rhoIG','shock_sd'),get('rhoG','shock_sd'),get('rhotau','shock_sd'),get('sigma_a'),get('rhoystar','shock_sd')),
+                    units=c('quarterly foreign log inflation','quarterly effective foreign rate','quarterly model rate scenario','quarterly log domestic rate','quarterly decimal GDP share','quarterly decimal GDP share','quarterly decimal GDP share','quarterly log productivity','quarterly log foreign output'),
+                    classification=c('recovered','recovered','provisional scenario NOT estimated','reduced-form scale','conditional endpoint','conditional endpoint','conditional endpoint','annual proxy calibration','recovered'),
+                    structural_status='pending equation and units audit',stringsAsFactors=FALSE)
+  check(all(is.finite(shock$candidate_sd)&shock$candidate_sd>0),'Nine finite positive shock working scales')
+  check(near(shock$candidate_sd,c(.02429218331572,.00129777268139,.005,.014,.0029290296578133,.0047048778641486,.0041199449827213,.02,.00816522021118),1e-9),'Nine shock anchors reproduce validated research results')
+  risk<-d$risk; check(all(c('object','value')%in%names(risk)),'Risk review schema')
+  rr<-which(risk$object=='fixed_phiD_structural_residual_scale');check(length(rr)==1&&is.na(risk$value[rr]),'Risk structural innovation remains unidentified')
+  # Keep risk scenario in shock crosswalk, not phiD shock_sd as if estimated.
+  modlines<-readLines(model,warn=FALSE)
+  shock$old_model_sd<-vapply(shock$shock,function(k){hits<-grep(paste0('var[[:space:]]+',k,'[[:space:]]*;[[:space:]]*stderr[[:space:]]+'),modlines,value=TRUE); if(length(hits)!=1L)return(NA_real_); suppressWarnings(as.numeric(sub('^.*stderr[[:space:]]+([^;]+);.*$','\\1',hits)))},numeric(1))
+  check(all(is.finite(shock$old_model_sd)),'Nine original literal stderr declarations recovered')
+  # Safety checks and report tables.
+  check(!anyDuplicated(registry$dynare_name)&&!any(registry$dynare_name%in%obsolete),'Unique canonical registry; obsolete rows removed')
+  retained<-match(original$dynare_name,registry$dynare_name); keep<-!is.na(retained)
+  check(isTRUE(all.equal(as.numeric(original$baseline_value[keep]),registry$baseline_value[retained[keep]],check.attributes=FALSE)),'All retained original baseline values unchanged')
+  check(!anyDuplicated(used$registry_name),'One selected source per integrated parameter')
+  check(all(is.finite(registry$research_value[match(used$registry_name,registry$dynare_name)])),'All integrated research values finite')
+  check(identical(unname(hashes),unname(tools::md5sum(c(paths,model)))),'Upstream outputs and model unchanged before write')
+  check(identical(unname(reg_hash),unname(tools::md5sum(regfile))),'Registry unchanged before write')
+  dir.create(out,recursive=TRUE,showWarnings=FALSE)
+  audit<-registry[match(used$registry_name,registry$dynare_name),,drop=FALSE]
+  unresolved<-registry[!registry$dynare_name%in%used$registry_name,,drop=FALSE]
+  # Explicit source rows not integrated (including derived/diagnostic rows).
+  extra<-do.call(rbind,lapply(names(d),function(src){t<-d[[src]];ix<-setdiff(seq_len(nrow(t)),used$source_row[used$source==paths[[src]]&!is.na(used$source_row)]);if(!length(ix))return(NULL);keys<-intersect(c('dynare_name','parameter','name','object','persistence_name'),names(t));data.frame(source=paths[[src]],source_row=ix,source_name=if(length(keys))as.character(t[[keys[1]]][ix]) else rep('',length(ix)),status='not integrated automatically; review original source')}))
+  manifest<-data.frame(file=names(hashes),md5=unname(hashes))
+  write<-function(t,p)write.csv(t,p,row.names=FALSE,na='',fileEncoding='UTF-8')
+  tmp<-tempfile(pattern='registry99_',tmpdir='docs',fileext='.tmp')
+  write(registry,tmp); back<-read(tmp)
+  check(identical(back$dynare_name,registry$dynare_name)&&isTRUE(all.equal(back$research_value,registry$research_value,check.attributes=FALSE,tolerance=1e-12)),'Registry temporary read-back')
+  write(original,file.path(out,'registry_before_checkpoint.csv'))
+  write(removed,file.path(out,'removed_legacy_rows.csv'))
+  write(audit,file.path(est,'parameter_registry_update_audit.csv'))
+  write(used,file.path(out,'selected_source_rows.csv'))
+  write(unresolved,file.path(out,'unresolved_registry_rows.csv'))
+  write(extra,file.path(out,'unintegrated_source_rows.csv'))
+  write(shock,file.path(out,'shock_scale_crosswalk.csv'))
+  write(fs,file.path(out,'fiscal_paired_sensitivity.csv'))
+  write(manifest,file.path(out,'input_manifest.csv'))
+  check(identical(unname(hashes),unname(tools::md5sum(c(paths,model)))),'Upstream outputs and model unchanged after audit writes')
+  check(file.copy(tmp,regfile,overwrite=TRUE),'Registry checkpoint written')
+  check(identical(unname(tools::md5sum(tmp)),unname(tools::md5sum(regfile))),'Registry final file checksum verified')
+  unlink(tmp)
+  cat('\nSCRIPT 99: RESEARCH REGISTRY CHECKPOINT COMPLETE (PRE-MODEL AUDIT)\n')
+  print(audit[,c('dynare_name','baseline_value','research_value','shock_sd','status')],row.names=FALSE)
+  cat('\nSHOCK SCALE CROSSWALK\n');print(shock,row.names=FALSE)
+  cat('\nUNRESOLVED / NOT AUTOMATICALLY INTEGRATED REGISTRY ROWS\n');print(unresolved[,c('dynare_name','research_value','status','notes')],row.names=FALSE)
+  cat('\nSelected:',nrow(used),'; registry rows:',nrow(registry),'; unresolved/unselected:',nrow(unresolved),'\n')
+  cat('Audit outputs:',out,'\nNo Dynare, upstream, run_all.R or raw-data changes.\nNext: Git checkpoint, script/output audit, then model.\n')
+})

@@ -1,0 +1,12 @@
+// Script 11 literature candidates; NOT an executable complete model calibration.
+// Final model review required. chi_m, kappa, eta_mi and rates intentionally not assigned.
+beta = 0.980000000000;
+sigma = 1.300000000000;
+varphi = 1.000000000000;
+nu = 1.300000000000;
+theta = 0.541343375000;
+epsilon = 6.000000000000;
+gammaI = 0.330000000000;
+// Hybrid price rule: CPI lag to gammaI, domestic trend to 1-gammaI. Re-derive pricing equations; do not paste into old domestic-lag NKPC unchanged.
+// Wage adjustment intervals recorded in wage_indexation_institutions.csv; not yet implemented in Dynare.
+// See household_price_model_review.csv and conditional sensitivity outputs.

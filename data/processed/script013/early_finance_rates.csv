@@ -1,0 +1,8 @@
+"year","borrower_ann_pct","letra_cambio_ann_pct","igp_dec_dec_pct","maturity_days","borrower_product","source_id"
+1967,62,35.4,24.3,180,"working_capital","LAGO1989_Q11"
+1968,57.5,34.2,25.4,180,"working_capital","LAGO1989_Q11"
+1969,53.2,32.1,20.2,180,"working_capital","LAGO1989_Q11"
+1970,54.5,32.9,19.2,180,"working_capital","LAGO1989_Q11"
+1971,53.6,32,19.8,360,"consumer_credit","LAGO1989_Q11"
+1972,49,27,15.5,360,"consumer_credit","LAGO1989_Q11"
+1973,44.6,24.3,15.7,360,"consumer_credit","LAGO1989_Q11"

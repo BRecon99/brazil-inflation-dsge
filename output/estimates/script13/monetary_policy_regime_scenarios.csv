@@ -1,0 +1,7 @@
+"scenario","rho_i","phi_pi","phi_y","phi_E","sigma_i","impact_phi_pi","interpretation"
+"baseline_smoothed",0.8,0.5,0,0,0.014,0.1,"candidate; no historical extrapolation claim"
+"weak_no_smoothing",0,0.5,0,0,0.014,0.5,"alternative for original unsmoothed rule"
+"low_response",0.8,0.25,0,0,0.014,0.05,"weak response sensitivity"
+"stronger_subunit",0.8,0.75,0,0,0.014,0.15,"higher but below unity response"
+"unit_response",0.8,1,0,0,0.014,0.2,"boundary comparison; not a determinacy result"
+"active_rate_counterfactual",0.8,1.5,0,0,0.014,0.3,"Taylor coefficient above one; not sufficient for determinacy in full model"

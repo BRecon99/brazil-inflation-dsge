@@ -1,0 +1,5 @@
+"sector","table","equation","n","import_price_sr","domestic_price_sr","income_sr","lag_imports","price_se_sr","homogeneity","import_price_lr","domestic_price_lr","income_lr","half_life_quarters","mapping"
+"industrial",11,2,67,-0.558,0.406,1.19,0.698,0.151,"rejected",-1.8476821192053,1.34437086092715,3.94039735099338,1.92789273070608,"Reduced-form demand; not a production CES substitution elasticity"
+"agricultural",12,2,67,-0.263,0.124,1.98,0.39,0.12,"rejected",-0.431147540983607,0.20327868852459,3.24590163934426,0.736130941064052,"Reduced-form demand; not a production CES substitution elasticity"
+"mineral",13,2,67,-0.045,0.251,3.21,0.048,0.052,"rejected",-0.0472689075630252,0.263655462184874,3.3718487394958,0.228267674267364,"Reduced-form demand; not a production CES substitution elasticity"
+"aggregate",14,2,67,-0.181,0.099,1.28,0.61,0.083,"rejected",-0.464102564102564,0.253846153846154,3.28205128205128,1.40229079191829,"Reduced-form demand; not a production CES substitution elasticity"

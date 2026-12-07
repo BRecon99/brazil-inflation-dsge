@@ -1,0 +1,19 @@
+// ================================================================
+// Money / growth / seigniorage - Script 10 candidates
+// ================================================================
+
+mbar = 0.249407431889; // quarterly M/(P*Y_q), mean 1968-1972
+GammaY_ss = 1.015823808392; // quarterly gross real-GDP trend growth, 1960-1972
+
+// BASELINE derived trend-growth seigniorage/GDP = 0.015352670181
+// No-growth robustness                        = 0.011649032478
+// Actual 1968-1972 growth diagnostic          = 0.017550369416
+// MAFHOLA historical mean                     = 0.017007056172
+
+// IMPORTANT:
+// seigniorage is NOT an independent live parameter under explicit money;
+// government monetary revenue comes from M_t - M_{t-1};
+// MIU baseline is Galí-style separable CRRA money utility;
+// nu and chi_m remain deferred to the household/preference block;
+// Script 99 remains the sole registry writer;
+// Dynare .mod file is NOT modified by Script 10.

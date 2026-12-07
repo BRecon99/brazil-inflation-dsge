@@ -1,0 +1,6 @@
+"dataset","url","coverage","role","availability"
+"IBGE PNAD","https://www.ibge.gov.br/en/statistics/social/income-expenditure-and-consumption/18079-brazil-volume-pnad1.html","Historical surveys from 1967; breaks and gaps","Labor market and income robustness; not direct Frisch identification","optional"
+"IPEADATA","https://www.ipeadata.gov.br/","Historical annual national accounts and monetary series; series-specific","Consumption and GDP/money demand robustness","optional"
+"FIPE CPI price quotes","https://teses.usp.br/teses/disponiveis/12/12138/tde-12042019-155451/","1989-2007 in Araujo study","Micro-price validation for Papers II and III","Raw access not established; published moments available"
+"Penn World Table","https://www.rug.nl/ggdc/productivity/pwt/","Historical country annual series; edition-specific","Hours and productivity diagnostics; not direct Frisch identification","optional"
+"Existing Script 010 output","data/processed/monetary_aggregates_monthly_1960_1980.csv","1960-1980 monthly","M0 and M1; potential historical money-demand reconstruction","local upstream; no new download"

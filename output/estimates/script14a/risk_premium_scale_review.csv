@@ -1,0 +1,5 @@
+"object","value","units","status"
+"phiD",0.001,"quarterly_coefficient_as_previously_calibrated","preserve_existing_literature_calibration"
+"M1_stock_only_residual",0.00455305041645787,"source_regression_rate_units_verify","descriptive_not_fixed_phiD"
+"rounded_stock_only_scale_scenario",0.0045,"source_regression_rate_units_verify","conditional_sensitivity_only_not_selected"
+"fixed_phiD_structural_residual_scale",,"quarterly_model_rate_units_pending","pending_diagnostic_frequency_and_model_mapping"

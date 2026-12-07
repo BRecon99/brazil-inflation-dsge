@@ -1,0 +1,6 @@
+"year","ortn_nominal_yield_pct","ltn_nominal_yield_pct","price_inflation_pct","ortn_definition","ltn_definition","source","ortn_real_return_fisher","ltn_real_return_fisher"
+1970,24,,19.3,"Two-year ORTN with 5% coupon interest plus monetary correction","Three-month LTN reinvested","World Bank (1976), Report 932a-BR, Annex 7; source in annex: Central Bank",0.0393964794635373,
+1971,27.1,24.3,19.5,"Two-year ORTN with 5% coupon interest plus monetary correction","Three-month LTN reinvested","World Bank (1976), Report 932a-BR, Annex 7; source in annex: Central Bank",0.0635983263598325,0.0401673640167362
+1972,19.6,21.1,15.7,"Two-year ORTN with 5% coupon interest plus monetary correction","Three-month LTN reinvested","World Bank (1976), Report 932a-BR, Annex 7; source in annex: Central Bank",0.0337078651685392,0.0466724286949007
+1973,17.1,17.6,15.5,"Two-year ORTN with 5% coupon interest plus monetary correction","Three-month LTN reinvested","World Bank (1976), Report 932a-BR, Annex 7; source in annex: Central Bank",0.0138528138528138,0.0181818181818181
+1974,39.5,19.4,34.5,"Two-year ORTN with 5% coupon interest plus monetary correction","Three-month LTN reinvested","World Bank (1976), Report 932a-BR, Annex 7; source in annex: Central Bank",0.0371747211895912,-0.112267657992565

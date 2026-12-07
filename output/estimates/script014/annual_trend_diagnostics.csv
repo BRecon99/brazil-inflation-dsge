@@ -1,0 +1,10 @@
+"object","method","start","end","n","annual_log_trend","retrospective"
+"tfp_index_2021","presample_1954_1972",1954,1972,19,0.0231284363366094,FALSE
+"tfp_index_2021","preshock_1964_1972",1964,1972,9,0.0264079967930852,FALSE
+"tfp_index_2021","full_1964_1980",1964,1980,17,0.0207442821840095,TRUE
+"output_per_person","presample_1954_1972",1954,1972,19,0.041992042681681,FALSE
+"output_per_person","preshock_1964_1972",1964,1972,9,0.0466126556499501,FALSE
+"output_per_person","full_1964_1980",1964,1980,17,0.0397951534862599,TRUE
+"output_per_hour","presample_1954_1972",1954,1972,19,0.040801008201791,FALSE
+"output_per_hour","preshock_1964_1972",1964,1972,9,0.0476050802199673,FALSE
+"output_per_hour","full_1964_1980",1964,1980,17,0.0448483280679351,TRUE

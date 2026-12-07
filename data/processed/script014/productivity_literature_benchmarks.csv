@@ -1,0 +1,3 @@
+"source_id","object","proxy","rho","rho_se","sigma","frequency","sample","transformation","page","role"
+"GM2005","domestic_productivity","Canada labor productivity",0.66,0.06,0.0071,"quarterly","1963Q1-2002Q4","HP-filtered log levels",723,"external_benchmark_not_Brazil_estimate"
+"GM2005","world_output","US real GDP",0.86,0.04,0.0078,"quarterly","1963Q1-2002Q4","HP-filtered log levels",723,"external_benchmark_not_Brazil_estimate"

@@ -1,0 +1,3 @@
+"dynare_name","estimate","frequency","units","classification","status","reason"
+"rho_a",0.85,"quarterly","dimensionless","annual_proxy_informed_calibration","candidate_pending_model_mapping","TFP average-state mappings 0.846-0.917; presample 0.867; rounded scenario"
+"sigma_a",0.02,"quarterly","decimal_log_productivity","annual_proxy_informed_calibration","candidate_pending_model_mapping","TFP average-state innovation scales near 0.020; not identified quarterly shock"

@@ -1,0 +1,6 @@
+"file","row","parameter","value_column","value_text","numeric_value","status","units"
+"docs/parameter_registry.csv",2,"sigma","baseline_value","1.5",1.5,"TODO","not_recorded"
+"docs/parameter_registry.csv",2,"sigma","shock_sd",,,"TODO","not_recorded"
+"output/estimates/household_price_parameters.csv",2,"sigma","estimate","1.3",1.3,"CALIBRATION CANDIDATE - MODEL REVIEW REQUIRED","not_recorded"
+"output/estimates/script013a/monetary_policy_parameters_review.csv",5,"sigma_i","estimate","0.014",0.014,"retain_script13_candidate_pending_structural_audit","not_recorded"
+"output/estimates/script13/monetary_policy_parameters_candidate.csv",5,"sigma_i","estimate","0.014",0.014,"candidate_pending_model_mapping","quarterly_decimal_log_rate_innovation"

@@ -1,0 +1,8 @@
+"dataset_id","source_id","description","status","use"
+"D01","CF1989","Table 4.7 real exchange rates and terms of trade","transcribed_in_012","annual sign-aligned comparison"
+"D02","SERRA1983","Table 5 external rates","transcribed_in_012","annual robustness comparison"
+"D03","EPE","National Energy Balance historical series","candidate_not_downloaded","oil imports and industrial energy use"
+"D04","TKP2007","Sectoral Armington study and IBGE input-output data","candidate_not_downloaded","trade liberalization and heterogeneity"
+"D05",,"Existing Script 05 BEA B639 and Serra intermediate import prices","existing_project_not_read_here","candidate input-price proxy; broad BEA index not pure Z"
+"D06",,"Broad foreign producer or wholesale price indices and export competitor prices","candidate_not_downloaded","construct comparable quarterly foreign-price wedge"
+"D07",,"Existing Script 06 IBGE trade shares and Doellinger end-use composition","existing_project_not_read_here","preserve benchmark cost and trade weights"

@@ -1,0 +1,5 @@
+"experiment","production","eta_z","input_price","use_wedge","eta","eta_x","xi_x"
+"A","Cobb-Douglas",1,"st",FALSE,1,0.7,2
+"B","Cobb-Douglas",1,"st + omegaZ",TRUE,1,0.7,2
+"C","CES",0.3,"st",FALSE,1,0.7,2
+"D","CES",0.3,"st + omegaZ",TRUE,1,0.7,2

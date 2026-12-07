@@ -1,0 +1,7 @@
+"series","status","units","baseline_role","source"
+"archive_ortn_log_q","indexed_return_annualization_assumed","quarterly_decimal_log_equivalent","robustness","Conjuntura Economica April 1977 / BCB"
+"archive_lc_log_q","private_return_annualization_assumed","quarterly_decimal_log_equivalent","robustness","Conjuntura Economica April 1977 / BCB"
+"archive_savings_log_q","savings_return_annualization_assumed","quarterly_decimal_log_equivalent","robustness","Conjuntura Economica April 1977 / BCB"
+"archive_overnight_log_q","observed_direct_monthly_market_rate","quarterly_decimal_log_equivalent","direct_validation_of_core","Ipeadata BM12_TJOVER12 / BCB"
+"archive_ltn91_log_q_provisional","provisional_auction_yield","quarterly_decimal_log_equivalent","provisional_robustness","Martins Brandao Faro 1987 Table 10 provisional"
+"archive_ortn_then_overnight_log_q_hybrid","instrument_splice_robustness_only","quarterly_decimal_log_equivalent","robustness_only","Conjuntura ORTN then direct overnight"

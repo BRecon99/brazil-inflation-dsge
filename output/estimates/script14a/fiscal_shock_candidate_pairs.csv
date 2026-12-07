@@ -1,0 +1,7 @@
+"process","scenario","rho","innovation_sd_share","units","status"
+"taxes","baseline_endpoint",0.902332736768704,0.00411994498272126,"quarterly_decimal_GDP_share_deviation","candidate_pending_model_mapping"
+"government_consumption","baseline_endpoint",0.697503334451888,0.00470487786414859,"quarterly_decimal_GDP_share_deviation","candidate_pending_model_mapping"
+"public_investment","baseline_endpoint",0.864304193118051,0.00292902965781328,"quarterly_decimal_GDP_share_deviation","candidate_pending_model_mapping"
+"taxes","robustness_annual_average",0.855152103892972,0.00543304295930559,"quarterly_decimal_GDP_share_deviation","candidate_pending_model_mapping"
+"government_consumption","robustness_annual_average",0.530041756295915,0.00759325573283435,"quarterly_decimal_GDP_share_deviation","candidate_pending_model_mapping"
+"public_investment","robustness_annual_average",0.797089856322222,0.00400476862644939,"quarterly_decimal_GDP_share_deviation","candidate_pending_model_mapping"

@@ -1,0 +1,6 @@
+"year","mfhola_domestic_debt_gdp_pct","domestic_debt_gdp_ratio","selected_real_return_annual","selected_real_return_pct","source_selection","coverage","baseline_role"
+1968,2.7784863385957,0.027784863385957,0.053,5.3,"Syvrud (1972), Table 4, real ORTN investor return","annual","1968-1972 pre-oil steady-state calibration window"
+1969,3.74083795999202,0.0374083795999202,0.017,1.7,"Syvrud (1972), Table 4, real ORTN investor return","annual","1968-1972 pre-oil steady-state calibration window"
+1970,4.77836609442669,0.0477836609442669,0.0393964794635373,3.93964794635373,"World Bank (1976) Annex 7 yields + Tesouro Table A.4.3 instrument weights","annual","1968-1972 pre-oil steady-state calibration window"
+1971,4.90977517849875,0.0490977517849875,0.0600270067184066,6.00270067184066,"World Bank (1976) Annex 7 yields + Tesouro Table A.4.3 instrument weights","annual","1968-1972 pre-oil steady-state calibration window"
+1972,6.61458752319554,0.0661458752319554,0.0380683677427194,3.80683677427194,"World Bank (1976) Annex 7 yields + Tesouro Table A.4.3 instrument weights","annual","1968-1972 pre-oil steady-state calibration window"

@@ -1,0 +1,12 @@
+"scenario","rho_a","sigma_a","role","half_life_quarters","unconditional_sd"
+"baseline_TFP_average",0.85,0.02,"baseline_candidate",4.26502428179873,0.0379663198301
+"GM_quarterly_reference",0.66,0.0071,"external_literature_reference",1.66816225638028,0.00945071890815379
+"TFP_presample_average",0.867032525970379,0.0200526329528062,"annual_proxy_mapping_sensitivity",4.85809553994638,0.0402460028126119
+"TFP_preshock_average",0.916653588123196,0.0191407322170682,"annual_proxy_mapping_sensitivity",7.96486120612632,0.0478898283299358
+"TFP_full_average",0.84581325122387,0.0204335806043685,"annual_proxy_mapping_sensitivity",4.1392624747983,0.0383024954918198
+"TFP_presample_point",0.910194756772961,0.0153187856418269,"annual_proxy_mapping_sensitivity",7.36632951928431,0.0369857702882479
+"TFP_preshock_point",0.943324160385167,0.0150784587092142,"annual_proxy_mapping_sensitivity",11.8800857700813,0.0454344572791941
+"TFP_full_point",0.896171803053192,0.0154053456959643,"annual_proxy_mapping_sensitivity",6.3230006104229,0.0347196189521455
+"labor_person_presample_average",0.774911672892989,0.028942284494222,"annual_proxy_mapping_sensitivity",2.71815786556904,0.0457897158684296
+"labor_hour_presample_average",0.809424323999015,0.0291847838178057,"annual_proxy_mapping_sensitivity",3.27834574054306,0.0496995588831891
+"no_productivity_innovation_historical",0.85,0,"historical_experiment_disable_productivity_not_estimate",4.26502428179873,0

@@ -1,0 +1,6 @@
+"instrument","n","correlation","mean_overnight_minus_comparator","status"
+"overnight_original",28,0.999999994784994,1.0113129673526e-07,"observed_market_proxy"
+"ORTN",12,0.352725521404017,-0.0108950644018657,"distinct_financial_return_annualization_assumed"
+"letras_cambio",12,0.799686689894858,0.00333178708475163,"distinct_financial_return_annualization_assumed"
+"savings",12,0.376625377419539,-0.0134358873043387,"distinct_financial_return_annualization_assumed"
+"LTN91_provisional",28,0.93138911975522,0.00599089272290178,"provisional_table_transcription"

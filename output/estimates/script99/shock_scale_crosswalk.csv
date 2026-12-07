@@ -1,0 +1,10 @@
+"shock","parameter","candidate_sd","units","classification","structural_status","old_model_sd"
+"eps_pf","rhoF",0.0242921833157169,"quarterly foreign log inflation","recovered","pending equation and units audit",0.02
+"eps_iw","rhoiw",0.00129777268138612,"quarterly effective foreign rate","recovered","pending equation and units audit",0.01
+"eps_rp","phiD",0.005,"quarterly model rate scenario","provisional scenario NOT estimated","pending equation and units audit",0.005
+"eps_i","sigma_i",0.014,"quarterly log domestic rate","reduced-form scale","pending equation and units audit",0.005
+"eps_ig","rhoIG",0.00292902965781328,"quarterly decimal GDP share","conditional endpoint","pending equation and units audit",0.02
+"eps_g","rhoG",0.00470487786414859,"quarterly decimal GDP share","conditional endpoint","pending equation and units audit",0.01
+"eps_tau","rhotau",0.00411994498272126,"quarterly decimal GDP share","conditional endpoint","pending equation and units audit",0.005
+"eps_a","sigma_a",0.02,"quarterly log productivity","annual proxy calibration","pending equation and units audit",0.01
+"eps_ystar","rhoystar",0.00816522021117688,"quarterly log foreign output","recovered","pending equation and units audit",0.01

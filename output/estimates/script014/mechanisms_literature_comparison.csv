@@ -1,0 +1,8 @@
+"mechanism","interpretation","test"
+"technology_efficiency","Efficiency improvements can expand supply and reduce unit costs","compare TFP and labor proxies"
+"capital_deepening","GDP per worker rises with capital even without pure technology","compare output/hour and TFP"
+"sectoral_reallocation","Movement across sectors changes aggregate productivity","consider sector evidence; do not identify from aggregate alone"
+"capacity_utilization","Demand and utilization change measured residual without technology","avoid treating residual as exogenous"
+"external_input_constraint","Oil/import costs can depress efficiency or alter input mix","oil-only versus productivity sensitivity; check overlap"
+"public_investment","II PND affects capital and productive capacity; omitted capital may load onto a","separate fiscal investment experiment"
+"measurement","PWT historical estimates and hours may smooth or revise observed variation","compare trend windows and external benchmark"

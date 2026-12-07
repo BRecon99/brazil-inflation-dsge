@@ -1,0 +1,6 @@
+"dynare_name","estimate","classification","status","units","justification"
+"rho_i",0.8,"diagnostic_informed_calibration","candidate_pending_model_mapping","dimensionless","Retain 0.80: overnight conditional IGP persistence near 0.81 and mixed-instrument hybrid near 0.80; review local IGPC evidence; not structural identification"
+"phi_pi",0.5,"diagnostic_informed_regime_scenario","candidate_pending_model_mapping","dimensionless","Retain 0.50: overnight IGP responses 0.429 and 0.540; hybrid 0.476 and 0.554; review local IGPC evidence; not identified structural reaction"
+"phi_y",0,"neutral_scenario_unidentified","candidate_pending_model_mapping","dimensionless","No validated quarterly gap or policy identification; zero avoids imposing an output response"
+"phi_E",0,"excluded_direct_response_scenario","candidate_pending_model_mapping","dimensionless","Zero direct depreciation term until UIP/crawling-peg closure reviewed; not evidence of no exchange-rate policy"
+"sigma_i",0.014,"reduced_form_scale_calibration","candidate_pending_model_mapping","quarterly_decimal_log_rate_innovation","Retain overnight residual scale 0.014; hybrid near 0.010 as robustness; contains nonpolicy variation"

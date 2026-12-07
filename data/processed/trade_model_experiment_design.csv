@@ -1,0 +1,5 @@
+"experiment","production","eta_z_restriction","input_price","role"
+"A","Cobb-Douglas","1","common st","simple benchmark"
+"B","Cobb-Douglas","1","st + omegaZ","price wedge only"
+"C","CES","Script 12 low-substitution candidate","common st","CES only"
+"D","CES","Script 12 low-substitution candidate","st + omegaZ","full candidate model"

@@ -1,0 +1,12 @@
+// ================================================================
+// Domestic debt - Script 09 calibrated candidates
+// ================================================================
+
+bbar = 0.045644106189; // MAFHOLA/IBGE consolidated domestic debt/GDP, mean 1968-1972
+rdom_ss = 0.010191413285; // quarterly real domestic-debt return, 1968-1972
+
+// IMPORTANT:
+// - candidates only; .mod file not modified by Script 09
+// - Script 99 remains the sole registry writer
+// - seigniorage is reserved for 010/10
+// - full model/budget-constraint review occurs after parameter estimation

@@ -1,0 +1,18 @@
+"measure","value","role","live_dynare_parameter"
+"seig_ss_baseline_trend_growth",0.0153526701807274,"BASELINE derived balanced-growth monetary financing",FALSE
+"GammaY_ss_annual",1.06481350241431,"baseline annual trend-growth diagnostic",FALSE
+"GammaY_ss_quarterly",1.01582380839192,"LIVE quarterly balanced-growth parameter",TRUE
+"gammaY_log_annual",0.0627996687230108,"trend-estimation diagnostic",FALSE
+"gammaY_log_quarterly",0.0156999171807527,"trend-estimation diagnostic",FALSE
+"seig_ss_no_growth",0.0116490324782439,"zero-trend-growth robustness",FALSE
+"g_actual_annual_1968_1972",1.10576326178211,"historical actual-growth diagnostic",FALSE
+"g_actual_quarterly_1968_1972",1.02545247867366,"historical actual-growth diagnostic",FALSE
+"seig_ss_actual_growth_1968_1972",0.0175503694161613,"historical-accounting seigniorage diagnostic",FALSE
+"mean_mfhola_seigniorage",0.0170070561723127,"MAFHOLA accounting validation",FALSE
+"mean_mfhola_real_base_change",-0.00257946202147974,"MAFHOLA accounting validation",FALSE
+"mean_mfhola_total_money_financing",0.0144275941508329,"MAFHOLA accounting validation",FALSE
+"mean_model_pure_inflation_tax",0.00967313491796563,"model-consistent inflation-tax diagnostic",FALSE
+"mean_cysne_reconstructed_ii",0.0094948310618525,"monthly-data inflation-tax diagnostic",FALSE
+"mean_cysne_published_ii",0.01356,"published-literature comparison",FALSE
+"mean_cysne_reconstructed_tit",0.0270166820753992,"monthly-data banking-system diagnostic",FALSE
+"mean_cysne_published_tit",0.02588,"published-literature comparison",FALSE

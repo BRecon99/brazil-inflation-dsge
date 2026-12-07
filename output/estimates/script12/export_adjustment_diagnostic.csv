@@ -1,0 +1,2 @@
+"half_life_quarters","implied_rho_x","implied_adjustment_share","zini_price_lr_abs","implied_price_impact_abs","candidate_price_lr_abs","candidate_price_impact_abs","candidate_income_lr","candidate_income_impact","status"
+3.9,0.837168389693668,0.162831610306332,0.95,0.154690029791015,0.7,0.113982127214432,2,0.325663220612664,"diagnostic_only; no new live rho_x parameter"

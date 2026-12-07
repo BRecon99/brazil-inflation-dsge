@@ -1,0 +1,8 @@
+"regime","gammaI","trend_anchor_weight","indexation_gross_ss","role","price_dispersion_ss"
+"hybrid",0.33,0.67,1.04899525109158,"BASELINE CANDIDATE",1
+"hybrid",0.08,0.92,1.04899525109158,"SAMBA lower interval",1
+"hybrid",0.44,0.56,1.04899525109158,"Silveira comparator",1
+"hybrid",0.57,0.43,1.04899525109158,"SAMBA upper interval",1
+"hybrid",1,0,1.04899525109158,"Full backward sensitivity",1
+"trend_only",0,1,1.04899525109158,"No lagged inflation feedback",1
+"unindexed_calvo",0,0,1,"No mechanical adjustment for non-resetters (not a legal freeze)",1.03801003700019

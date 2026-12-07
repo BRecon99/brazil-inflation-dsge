@@ -1,0 +1,5 @@
+"series","n","correlation","mean_overnight_minus_comparator","status"
+"ortn_log_q",12,0.352725521404017,-0.0108950644018657,"descriptive_not_instrument_equivalence"
+"lc_log_q",12,0.79968668989486,0.00333178708475162,"descriptive_not_instrument_equivalence"
+"savings_log_q",12,0.376625377419538,-0.0134358873043387,"descriptive_not_instrument_equivalence"
+"ltn91_log_q_provisional",28,0.93138911975522,0.00599089272290179,"descriptive_not_instrument_equivalence"

@@ -1,0 +1,16 @@
+"source_id","series","episode","start_year","end_year","aligned_percent_change","aligned_log_change","source_native_percent_change"
+"CF1989","inverse_conventional_tot","first_oil_shock",1973,1975,25,0.22314355131421,-20
+"CF1989","inverse_conventional_tot","second_oil_shock",1978,1980,32.3076923076923,0.279960026357871,-24.4186046511628
+"CF1989","inverse_conventional_tot","coffee_rebound",1976,1977,-15,-0.162518929497775,17.6470588235294
+"CF1989","inverse_wholesale_valuation","first_oil_shock",1973,1975,2.91891891891889,0.0287712972789398,-2.83613445378149
+"CF1989","inverse_wholesale_valuation","second_oil_shock",1978,1980,16.9712793733682,0.156758243234339,-14.5089285714286
+"CF1989","inverse_wholesale_valuation","coffee_rebound",1976,1977,-3.1,-0.0314906670913708,3.19917440660475
+"CF1989","inverse_manufactured_export_valuation","first_oil_shock",1973,1975,5.60928433268859,0.0545761012364759,-5.3113553113553
+"CF1989","inverse_manufactured_export_valuation","second_oil_shock",1978,1980,28.2913165266107,0.249133402334546,-22.0524017467249
+"CF1989","inverse_manufactured_export_valuation","coffee_rebound",1976,1977,2.49999999999999,0.0246926125903714,-2.43902439024388
+"SERRA1983","inverse_conventional_tot","first_oil_shock",1973,1975,26.1988304093567,0.232688496321375,-20.7599629286376
+"SERRA1983","inverse_conventional_tot","second_oil_shock",1978,1980,34.6153846153846,0.297251523467932,-25.7142857142857
+"SERRA1983","inverse_conventional_tot","coffee_rebound",1976,1977,-14.8181011535049,-0.160381229577894,17.3958333333333
+"SERRA1983","inverse_exchange_valuation","first_oil_shock",1973,1975,6.80751173708918,0.0658580726815798,-6.37362637362635
+"SERRA1983","inverse_exchange_valuation","second_oil_shock",1978,1980,33.0985915492958,0.285919957458382,-24.8677248677249
+"SERRA1983","inverse_exchange_valuation","coffee_rebound",1976,1977,4.65116279069768,0.0454623740767574,-4.44444444444446

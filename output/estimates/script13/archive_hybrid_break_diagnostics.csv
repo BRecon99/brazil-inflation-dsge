@@ -1,0 +1,5 @@
+"inflation","timing","n","n_pre","n_post","step_intercept","F_intercept","p_intercept","F_slopes_given_intercept","p_slopes_given_intercept","status"
+"igp","current",59,32,27,0.00471648682076425,2.00289487698793,0.1628483423659,0.528188909214492,0.592743224536675,"classical_nested_F_descriptive_instrument_and_regime_change_confounded"
+"igp","lagged",59,32,27,0.00445853252810625,1.84805259733793,0.179766197480237,0.704383370518849,0.498982333668343,"classical_nested_F_descriptive_instrument_and_regime_change_confounded"
+"cpi","current",55,32,23,0.00734278151935054,8.19240801880677,0.00617149046882161,0.376063362384722,0.688523131785501,"classical_nested_F_descriptive_instrument_and_regime_change_confounded"
+"cpi","lagged",56,32,24,0.00560547188073149,5.34156210616059,0.0249840040492614,0.231133751018277,0.794476529253046,"classical_nested_F_descriptive_instrument_and_regime_change_confounded"

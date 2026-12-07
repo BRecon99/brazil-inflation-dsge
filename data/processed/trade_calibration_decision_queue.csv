@@ -1,0 +1,7 @@
+"object","working_candidate","status"
+"eta","1","SCRIPT 12 SELECTION REQUIRED"
+"eta_x","0.7","SCRIPT 12 SELECTION REQUIRED"
+"xi_x","1","SCRIPT 12 SELECTION REQUIRED"
+"eta_z","0.3 vs 1","CES ARCHITECTURE ACCEPTED; NUMERIC SELECTION IN 12"
+"st","retain GM convention","RETAINED"
+"omegaZ","separate foreign input price minus broad foreign price","ARCHITECTURE ACCEPTED; DATA AND MODEL MAPPING REQUIRED"

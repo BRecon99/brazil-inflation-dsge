@@ -1,0 +1,9 @@
+parameter,previous_candidate,new_candidate_or_benchmark,decision,rationale
+rho_i,0.8,0.8,retain,Hybrid current 0.7973; lagged 0.7986; ORTN-only 0.7838/0.7734. LTN provisional supports 0.90 sensitivity.
+phi_pi,0.5,0.5,retain,Hybrid 0.4759/0.5543; ORTN only 0.1634/0.2906. No causal identification; keep active scenarios.
+phi_y,0,0,retain,No Brazilian quarterly output gap in this source. US industrial production is foreign activity.
+phi_E,0,0,retain,New historical FX coverage; compare with Script 013 and model exchange-rate regime before estimating.
+sigma_i,0.014,0.014,retain,Hybrid residual SD ~0.010; ORTN-only ~0.0066–0.0067; alternative instrument/reduced-form scale only.
+i_ss_log_q,,0.05649790217308614,historical benchmark only,ORTN 1968–72 mean quarterly log equivalent; not selected as risk-free nominal steady state.
+i_ss_eff_q,,0.058124395036063606,historical benchmark only,ORTN effective quarterly equivalent; 20 observations.
+beta_implied,,0.9913720966278708,diagnostic only,"Pi_ss=1.048995; beta = Pi_ss / (1+ORTN effective rate), stationary consumption assumption."

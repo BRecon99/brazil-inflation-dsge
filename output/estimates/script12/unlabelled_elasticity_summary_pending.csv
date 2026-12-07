@@ -1,0 +1,6 @@
+"object","reported_minimum_column","estimate_column","reported_maximum_column","status"
+"export_income",1.2689,1.9699,2.6709,"unlabelled_image_6; source/specification/interval_definition_pending"
+"import_income",1.3933,1.5486,1.7039,"unlabelled_image_6; source/specification/interval_definition_pending"
+"export_price",-0.5935,-1.19,-1.7865,"unlabelled_image_6; source/specification/interval_definition_pending"
+"import_price",-0.4735,-0.8405,-1.2075,"unlabelled_image_6; source/specification/interval_definition_pending"
+"sum_price",-1.067,-2.0305,-2.994,"unlabelled_image_6; source/specification/interval_definition_pending"

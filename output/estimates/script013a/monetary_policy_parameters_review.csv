@@ -1,0 +1,6 @@
+"dynare_name","estimate","status","reason"
+"rho_i",0.8,"retain_script13_candidate_pending_structural_audit","Hybrid conditional persistence near 0.8"
+"phi_pi",0.5,"retain_script13_candidate_pending_structural_audit","Hybrid responses near 0.5; not causal"
+"phi_y",0,"retain_script13_candidate_pending_structural_audit","Domestic quarterly activity still absent"
+"phi_E",0,"retain_script13_candidate_pending_structural_audit","FX regime/mapping pending"
+"sigma_i",0.014,"retain_script13_candidate_pending_structural_audit","Alternative residual scales are instrument dependent"
