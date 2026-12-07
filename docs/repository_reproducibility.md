@@ -25,3 +25,11 @@ The repository is public. Original publication screenshots, PDFs and workbooks a
 - Resolve all script-specific methodological findings before promoting revised estimates.
 
 No empirical or model revision is approved by this organization-only change.
+
+## Local validation procedure
+
+Run R/validate_repository_checkpoint.R in an isolated disposable Git worktree of this branch with PAPER1_DISPOSABLE_TEST=YES. Copy the existing local IGPC_ipeadata.csv into the canonical raw path of that worktree first. The test executes the full pipeline and compares all 49 registry rows (including missingness, original baseline, selected research values, standard errors and shock scales), the nine shock crosswalk rows and the complete committed quarterly IGPC panel against their pre-run snapshots. It verifies the original IGPC raw file and the frozen model are unchanged, and that outputs/ is not recreated. A successful run establishes checkpoint reproduction using committed caches and outputs; a fully clean raw-only reconstruction is a further test.
+
+The committed IGPC series ends in 1979Q4: all four missing Paper I quarters are in 1980, not scattered across the sample. This is a vintage/coverage issue to audit, not a reason to insert new data during an organization-only change. Official API documentation: https://ipeadata.gov.br/api/. The exact series API response and official rights-of-use statement could not be independently retrieved in this review; do not replace the original export on that basis.
+
+FGV Conjuntura Economica's archive has free public consultation (https://periodicos.fgv.br/rce/about); the April 1977 issue is https://periodicos.fgv.br/rce/issue/view/3973. Free access does not establish permission to republish scanned pages. Review item-specific rights before any public replication release. GitHub's visibility guidance is https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility; changing visibility does not retract existing public copies or forks. No licensing conclusion is made for the other PDFs or workbooks.
