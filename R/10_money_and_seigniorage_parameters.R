@@ -132,7 +132,7 @@
 #   output/estimates/money_baseline_sample.csv
 #   output/estimates/domestic_output_trend_baseline.csv
 #   output/estimates/domestic_output_trend_robustness.csv
-#   outputs/money/money_dynare_candidates.txt
+#   output/money/money_dynare_candidates.txt
 #   docs/parameter_money_seigniorage.md
 #
 # REGISTRY
@@ -165,7 +165,7 @@ estimate_dir <- file.path(
 )
 
 dynare_output_dir <- file.path(
-  "outputs",
+  "output",
   "money"
 )
 
@@ -1931,7 +1931,7 @@ cat(
 )
 
 cat(
-  " - outputs/money/money_dynare_candidates.txt\n"
+  " - output/money/money_dynare_candidates.txt\n"
 )
 
 cat(

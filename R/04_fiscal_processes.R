@@ -47,7 +47,7 @@ raw_file <- "data/raw/fiscal_raw_1947_1980.csv"
 
 estimate_dir <- "output/estimates"
 
-diagnostic_root <- "outputs/fiscal_ar1"
+diagnostic_root <- "output/fiscal_ar1"
 diagnostic_table_dir <- file.path(diagnostic_root, "tables")
 diagnostic_figure_dir <- file.path(diagnostic_root, "figures")
 

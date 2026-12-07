@@ -28,7 +28,7 @@
 raw_file <- "data/raw/fiscal_raw_1947_1980.csv"
 
 estimate_dir <- "output/estimates"
-diagnostic_dir <- "outputs/fiscal_shares"
+diagnostic_dir <- "output/fiscal_shares"
 
 dir.create(
   estimate_dir,

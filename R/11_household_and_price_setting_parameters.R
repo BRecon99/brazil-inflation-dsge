@@ -15,7 +15,7 @@ local({
   options(stringsAsFactors=FALSE, digits=12)
   out <- file.path('output','estimates')
   docs <- 'docs'
-  candidates_dir <- file.path('outputs','household_price')
+  candidates_dir <- file.path('output','household_price')
   check <- function(ok,msg) if (!isTRUE(ok)) stop(msg,call.=FALSE)
   close <- function(x,y,tol=1e-10) isTRUE(length(x)==1 && length(y)==1 && is.finite(x) && is.finite(y) && abs(x-y)<tol)
   read_required <- function(path,cols) {
