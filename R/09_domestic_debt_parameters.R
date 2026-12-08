@@ -82,7 +82,7 @@
 #   output/estimates/domestic_debt_parameters.csv
 #   output/estimates/domestic_debt_robustness.csv
 #   output/estimates/domestic_debt_baseline_sample.csv
-#   outputs/domestic_debt/domestic_debt_dynare_candidates.txt
+#   output/domestic_debt/domestic_debt_dynare_candidates.txt
 #   docs/parameter_domestic_debt.md
 #
 # =============================================================================
@@ -106,7 +106,7 @@ estimate_dir <- file.path(
 )
 
 dynare_output_dir <- file.path(
-  "outputs",
+  "output",
   "domestic_debt"
 )
 
@@ -1005,7 +1005,7 @@ cat(
 )
 
 cat(
-  " - outputs/domestic_debt/domestic_debt_dynare_candidates.txt\n"
+  " - output/domestic_debt/domestic_debt_dynare_candidates.txt\n"
 )
 
 cat(

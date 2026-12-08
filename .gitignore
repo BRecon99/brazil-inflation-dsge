@@ -29,4 +29,9 @@ renv/local/
 *.tmp
 *.bak
 ~$*
-data/raw/IGPC_ipeadata.csv 
+
+# External input; see docs/repository_reproducibility.md
+data/raw/IGPC_ipeadata.csv
+
+# Redundant extracted archive (canonical data/raw/conjuntura_1977_04/ retained)
+/Conjuntura_1977_Archive_R_Integration/

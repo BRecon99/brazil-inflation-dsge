@@ -1,28 +1,8 @@
 # =============================================================================
-# run_all.R
-# =============================================================================
-#
-# Run the complete validated parameter/calibration pipeline in dependency order.
-#
-# IMPORTANT ARCHITECTURE
-# ----------------------
-# Script 99 MUST run last because it is the sole writer of:
-#
-#   docs/parameter_registry.csv
-#
-# Expected local corrected scripts:
-#   03_brazil_inflation_steady_state.R
-#   04_fiscal_processes.R
-#   04i_steady_state_fiscal_shares.R
-#   05_foreign_price_process.R
-#   06_trade_steady_state_shares.R
-#   07_alpha_mu_lambda_s.R
-#   008_build_external_debt_database.R
-#   08_external_debt_and_financing_wedge_parameters.R
-#   99_update_parameter_registry.R
-#
-# Script 00 is not explicitly run here because Scripts 05/06 already rebuild
-# their required Script-00 processed databases if they are absent.
+# run_all.R — complete Paper I candidate pipeline (pre-model audit)
+# Run from repository root. Script 99 is the sole registry writer and runs last.
+# Existing per-script validation checkpoints are retained; new scripts also
+# execute their own internal checks. No automatic Dynare changes.
 # =============================================================================
 
 rm(list = ls())
@@ -34,6 +14,7 @@ options(stringsAsFactors = FALSE)
 # =============================================================================
 
 scripts <- c(
+  "R/00_build_historical_source_database.R",
   "R/01_world_interest_rate.R",
   "R/02_foreign_output.R",
   "R/03_brazil_inflation_steady_state.R",
@@ -44,6 +25,20 @@ scripts <- c(
   "R/07_alpha_mu_lambda_s.R",
   "R/008_build_external_debt_database.R",
   "R/08_external_debt_and_financing_wedge_parameters.R",
+  "R/009_build_domestic_debt_database.R",
+  "R/09_domestic_debt_parameters.R",
+  "R/010_build_seigniorage_and_monetary_financing_database.R",
+  "R/10_money_and_seigniorage_parameters.R",
+  "R/011_build_household_and_price_setting_literature_database.R",
+  "R/11_household_and_price_setting_parameters.R",
+  "R/012_build_trade_elasticity_literature_database.R",
+  "R/12_trade_elasticity_calibration.R",
+  "R/013_build_monetary_policy_database.R",
+  "R/013a_archival_monetary_validation.R",
+  "R/13_monetary_policy_calibration.R",
+  "R/014_build_productivity_shock_database.R",
+  "R/14_productivity_and_shock_calibration.R",
+  "R/14a_final_shock_scale_reconciliation.R",
   "R/99_update_parameter_registry.R"
 )
 
@@ -64,6 +59,9 @@ if (length(missing_scripts) > 0) {
 }
 
 required_static_files <- c(
+  "data/raw/IGPC_ipeadata.csv",
+  "data/raw/conjuntura_1977_04/monthly_panel.csv",
+  "data/raw/conjuntura_1977_04/quarterly_reference.csv",
   file.path(
     "data",
     "raw",
@@ -79,12 +77,16 @@ missing_static_files <- required_static_files[
 
 if (length(missing_static_files) > 0) {
   stop(
-    "Missing required versioned raw input(s):\n - ",
+    "Missing required raw input(s); see docs/repository_reproducibility.md:\n - ",
     paste(
       missing_static_files,
       collapse = "\n - "
     )
   )
+}
+
+if (!requireNamespace("readxl", quietly = TRUE)) {
+  stop("Required package readxl is missing. Install it before running the pipeline.")
 }
 
 # =============================================================================
@@ -570,7 +572,7 @@ cat(
 )
 
 cat(
-  "Script 99 ran last and consolidated the final parameter registry.\n"
+  "Script 99 ran last and consolidated the pre-model-audit research registry.\n"
 )
 
 cat(
