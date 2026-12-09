@@ -57,18 +57,34 @@ local({
   months <- seq(as.Date("1964-01-01"),as.Date("1980-12-01"),by="month")
   keys <- paste0(rep(1964:1980,each=4),"Q",rep(1:4,17))
   qkey <- function(d) paste0(format(d,"%Y"),"Q",(as.integer(format(d,"%m"))-1L)%/%3L+1L)
-  parse_date <- function(x) {
-    x <- trimws(as.character(x)); ans <- as.Date(rep(NA_character_,length(x)))
-    for(f in c("%Y-%m-%d","%d %b %Y","%d-%b-%Y","%d/%m/%Y","%m/%d/%Y")) {
-      ii <- which(is.na(ans)); if(length(ii)) ans[ii] <- as.Date(x[ii],format=f)
+  # Slash dates are source-specific, never inferred row by row:
+  # frozen TB3MS is US M/D/YYYY; FRED downloads use ISO; BoE uses UK dates.
+  parse_date <- function(x,id) {
+    x <- trimws(as.character(x))
+    ans <- as.Date(rep(NA_character_,length(x)))
+    iso <- grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$",x)
+    slash <- grepl("^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$",x)
+    named <- grepl("^[0-9]{1,2}[- ][A-Za-z]{3}[- ][0-9]{4}$",x)
+    if(any(iso)) ans[iso] <- as.Date(x[iso],format="%Y-%m-%d")
+    if(id=="TB3MS" && any(slash))
+      ans[slash] <- as.Date(x[slash],format="%m/%d/%Y")
+    if(id %in% c("IUMAED3O","IUMAED3A")) {
+      if(any(slash)) ans[slash] <- as.Date(x[slash],format="%d/%m/%Y")
+      if(any(named)) ans[named] <- as.Date(gsub("-"," ",x[named],fixed=TRUE),format="%d %b %Y")
     }
     ans
   }
+  check(identical(format(parse_date(c("1/1/1964","2/1/1964","12/1/1964"),"TB3MS"),"%Y-%m-%d"),
+    c("1964-01-01","1964-02-01","1964-12-01")),"US Treasury date parser regression test")
+  check(identical(format(parse_date(c("1964-01-01","1964-02-01"),"IR3TED01USM156N"),"%Y-%m-%d"),
+    c("1964-01-01","1964-02-01")),"FRED ISO date parser regression test")
+  check(identical(format(parse_date(c("01/02/1964","29-Feb-1964"),"IUMAED3O"),"%Y-%m-%d"),
+    c("1964-02-01","1964-02-29")),"BoE UK date parser regression test")
   monthly <- function(p,id) {
     x <- read(p); names(x) <- trimws(names(x))
     dcol <- intersect(c("observation_date","DATE","Date","date"),names(x))
     check(length(dcol)==1L && id%in%names(x),paste("Schema",id))
-    dates <- parse_date(x[[dcol]])
+    dates <- parse_date(x[[dcol]],id)
     check(all(!is.na(dates)),paste("Dates parsed",id))
     dates <- as.Date(format(dates,"%Y-%m-01"))
     v <- suppressWarnings(as.numeric(x[[id]]))
@@ -79,6 +95,12 @@ local({
   }
   old <- monthly("data/raw/TB3MS.csv","TB3MS")
   check(sum(is.finite(old))==204L,"Frozen Treasury series has 204 months")
+  frozen_q <- read("data/processed/world_interest_rate_quarterly.csv")
+  rebuilt_q <- as.numeric(tapply(old,qkey(months),mean))
+  check(identical(as.character(frozen_q$quarter),keys) &&
+        length(rebuilt_q)==68L &&
+        max(abs(rebuilt_q-frozen_q$annual_percent))<1e-9,
+        "Treasury calendar reproduces all 68 frozen quarterly discount quotes")
   m <- data.frame(date=months,quarter=qkey(months),TB3MS=old)
   for(id in ids[1:3]) {
     m[[id]] <- rep(NA_real_,length(months))
