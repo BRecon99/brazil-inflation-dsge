@@ -251,7 +251,62 @@ local({
   usf<-fits[["US__Hamilton_1980/pre1968_72/zero"]]
   check(max(abs(usf$b-c(1.2232811505183676,-.34596813736312726)))<1e-6&&
     abs(summary(usf$f)$sigma-.012566680629371267)<1e-7&&nobs(usf$f)==18L,"Independent Hamilton US AR2 anchors")
-  selected<-if(trade_ok)"weighted__Hamilton_1980"else "US__Hamilton_1980"
+  # Matched-sample independent validation before selecting preferred benchmark.
+  # Quarterly real exports, if provided; otherwise annual WDI real exports.
+  # Annual observations stay annual and cannot establish quarterly dynamics.
+  expfile<-file.path(raw,"brazil_real_exports_quarterly.csv")
+  export_validation<-data.frame(test=character(),benchmark=character(),n=integer(),correlation=double())
+  basket_valid<-FALSE; validation_status<-"NO_INDEPENDENT_MATCHED_EXPORT_VALIDATION"
+  if("weighted__Hamilton_1980"%in%names(cycles)){
+    u<-cycles$US__Hamilton_1980;w<-cycles$weighted__Hamilton_1980
+    if(file.exists(expfile)){
+      x<-rd(expfile);stopifnot(all(c("quarter","real_exports","source")%in%names(x)),!anyDuplicated(x$quarter),
+        all(x$quarter%in%keys),all(is.finite(x$real_exports)&x$real_exports>0),all(!is.na(x$source)&nzchar(x$source)))
+      note("Brazil_real_exports","user-supplied independent quarterly export volume",expfile)
+      ev<-ham(log(x$real_exports[match(keys,x$quarter)]))
+      ok<-paper&is.finite(u)&is.finite(w)&is.finite(ev)
+      if(sum(ok)>=20&&all(c(sd(u[ok]),sd(w[ok]),sd(ev[ok]))>0)){
+        export_validation<-data.frame(test="quarterly_Hamilton",benchmark=c("US","weighted"),n=sum(ok),
+          correlation=c(cor(u[ok],ev[ok]),cor(w[ok],ev[ok])))
+      }
+    }
+    # WDI annual national-accounts real exports, goods and services, not nominal merchandise.
+    wb<-file.path(raw,"WDI_BRA_NE.EXP.GNFS.KD_1960_1980.json")
+    wb_url<-"https://api.worldbank.org/v2/country/BRA/indicator/NE.EXP.GNFS.KD?date=1960:1980&format=json&per_page=100"
+    if(requireNamespace("jsonlite",quietly=TRUE)){
+      if(get("WDI_real_exports",wb_url,wb,function(p){
+        x<-jsonlite::fromJSON(p);is.list(x)&&length(x)==2L&&is.data.frame(x[[2]])&&all(c("date","value")%in%names(x[[2]]))
+      })){
+        tryCatch({
+          x<-jsonlite::fromJSON(wb)[[2]]
+          stopifnot(all(c("date","value","countryiso3code","indicator")%in%names(x)),
+            all(x$countryiso3code=="BRA"),all(x$indicator$id=="NE.EXP.GNFS.KD"))
+          yy<-1963:1980
+          re<-as.numeric(x$value[match(yy,as.integer(x$date))])
+          re[!is.finite(re)|re<=0]<-NA_real_
+          annual_level<-function(z)vapply(yy,function(y){a<-z[year==y];if(length(a)==4L&&all(is.finite(a)))log(mean(exp(a)))else NA_real_},numeric(1))
+          r<-diff(log(re));ug<-diff(annual_level(log(us)));wg<-diff(annual_level(weighted))
+          wr(data.frame(year=1964:1980,real_export_log_growth=r,US_log_growth=ug,weighted_log_growth=wg),"annual_export_validation_data.csv")
+          ok<-is.finite(r)&is.finite(ug)&is.finite(wg)
+          if(sum(ok)>=14&&all(c(sd(r[ok]),sd(ug[ok]),sd(wg[ok]))>0)){
+            export_validation<-rbind(export_validation,data.frame(test="annual_growth_WDI",benchmark=c("US","weighted"),
+              n=sum(ok),correlation=c(cor(ug[ok],r[ok]),cor(wg[ok],r[ok]))))
+          }
+        },error=function(e)message("WDI validation blocked: ",conditionMessage(e)))
+      }
+    }
+    preferred_test<-if(any(export_validation$test=="quarterly_Hamilton"))"quarterly_Hamilton"else "annual_growth_WDI"
+    z<-export_validation[export_validation$test==preferred_test,,drop=FALSE]
+    if(nrow(z)==2L){
+      a<-z$correlation[match("weighted",z$benchmark)];u0<-z$correlation[match("US",z$benchmark)]
+      basket_valid<-isTRUE(trade_ok&&is.finite(a)&&is.finite(u0)&&a>0&&a>=u0)
+      validation_status<-paste0(preferred_test,if(basket_valid)"_PRELIMINARY_PASS"else "_GATE_FAIL")
+    }
+  }
+  wr(export_validation,"export_volume_validation.csv")
+  # A basket passing annual validation is only a preferred experimental
+  # candidate, not an independently verified quarterly structural benchmark.
+  selected<-if(basket_valid)"weighted__Hamilton_1980"else "US__Hamilton_1980"
   f<-fits[[paste(selected,"pre1968_72","zero",sep="/")]]
   check(!is.null(f)&&nobs(f$f)==18L,"Selected 1968-72 AR2 candidate")
   b<-f$b;mod<-rootmod(b);sd0<-summary(f$f)$sigma
@@ -346,22 +401,6 @@ local({
     }
   }
   wr(maps,"structural_demand_mapping.csv")
-  # Optional validation against actual Brazilian export volumes supplied
-  # independently: no nominal export or domestic GDP substitution.
-  expfile<-file.path(raw,"brazil_real_exports_quarterly.csv")
-  export_validation<-data.frame(benchmark=character(),n=integer(),correlation=double())
-  if(file.exists(expfile)){
-    x<-rd(expfile);stopifnot(all(c("quarter","real_exports","source")%in%names(x)),!anyDuplicated(x$quarter),
-      all(x$quarter%in%keys),all(is.finite(x$real_exports)&x$real_exports>0),all(!is.na(x$source)&nzchar(x$source)))
-    note("Brazil_real_exports","user-supplied independent quarterly export volume",expfile)
-    ev<-ham(log(x$real_exports[match(keys,x$quarter)]))
-    for(nm in intersect(c("US__Hamilton_1980","weighted__Hamilton_1980"),names(cycles))){
-      g<-cycles[[nm]];ok<-paper&is.finite(g)&is.finite(ev)
-      export_validation<-rbind(export_validation,data.frame(benchmark=nm,n=sum(ok),
-        correlation=if(sum(ok)>=12&&sd(g[ok])>0&&sd(ev[ok])>0)cor(g[ok],ev[ok])else NA_real_))
-    }
-  }
-  wr(export_validation,"export_volume_validation.csv")
   # Cross-shock correlations: original and experimental foreign-rate
   # innovations; use only matching observed quarters, never missing=zero.
   oldrate<-rd("data/processed/world_interest_rate_quarterly.csv")
@@ -387,18 +426,20 @@ local({
     data.frame(series=nm,n=sum(ok),correlation=if(sum(ok)>=8&&sd(z[ok])>0)cor(z[ok],hist$output_innovation[ok])else NA_real_)
   }))
   wr(corr,"foreign_shock_correlations.csv");wr(hist,"historical_foreign_output_innovations.csv")
-  basket_valid<-FALSE
-  if(trade_ok&&nrow(export_validation)==2L){
-    a<-export_validation$correlation[match("weighted__Hamilton_1980",export_validation$benchmark)]
-    u<-export_validation$correlation[match("US__Hamilton_1980",export_validation$benchmark)]
-    basket_valid<-isTRUE(all(export_validation$n>=20)&&is.finite(a)&&is.finite(u)&&a>0&&a>=u)
-  }
   candidate<-data.frame(parameter=c("rhoystar","rhoystar2","sigma_eps_ystar_total"),value=c(b,sd0),
-    source=selected,sample="1968Q1-1972Q4",status="EXPERIMENTAL_REDUCED_FORM_NOT_STRUCTURAL",units=c("dimensionless","dimensionless","quarterly log output"))
+    source=selected,sample="1968Q1-1972Q4",status=if(mod<1)"EXPERIMENTAL_REDUCED_FORM_NOT_STRUCTURAL"else "NONSTATIONARY_DO_NOT_PROMOTE",units=c("dimensionless","dimensionless","quarterly log output"))
   wr(candidate,"experimental_parameter_candidates.csv")
+  allcand<-do.call(rbind,lapply(intersect(c("US__Hamilton_1980","weighted__Hamilton_1980","weighted_early_weights__Hamilton_1980"),names(cycles)),function(id){
+    ff<-fits[[paste(id,"pre1968_72","zero",sep="/")]]
+    if(is.null(ff))return(NULL)
+    data.frame(series=id,rho1=ff$b[1],rho2=ff$b[2],shock_sd=summary(ff$f)$sigma,root_modulus=rootmod(ff$b),
+      selected=id==selected,coverage_gate=if(id=="US__Hamilton_1980")NA else trade_ok,
+      export_validation_gate=if(id=="weighted__Hamilton_1980")basket_valid else NA)
+  }))
+  wr(allcand,"benchmark_candidates.csv")
   wr(data.frame(item=c("basket coverage","independent export validation","AR2 stationarity","structural demand source",
     "structural promotion","integration"),
-    result=c(trade_status,as.character(basket_valid),as.character(mod<1),svar_status,
+    result=c(trade_status,validation_status,as.character(mod<1),svar_status,
       "BLOCKED: commodity-demand identification does not cover pre-1973; no direct mapping to independent DSGE innovation",
       "Preserve canonical Script02 and coordinate AR2, Script12 elasticity, Script14 inventory, Script99 and Dynare")),
     "integration_gate.csv")
