@@ -34,7 +34,7 @@ local({
     d
   }
   check(identical(as.character(parse_vintage(c("22678","1962-05-01"))),c("1962-02-01","1962-05-01")),"Excel date and ISO parser anchors")
-  num<-function(x)suppressWarnings(as.numeric(gsub(",","",trimws(x),fixed=TRUE)))
+  num<-function(x)suppressWarnings(as.numeric(trimws(x)))
   notes_rows<-list();inventory<-list();links<-list();sums<-list();panels<-list()
   empty<-data.frame(ccode=integer(),quarter=character(),real_gdp=double(),source=character())
   strict<-empty
@@ -80,11 +80,11 @@ local({
     # Explicit range origin avoids shifting the row-4 vintage header.
     a<-as.matrix(readxl::read_excel(p,sheet="Real GDP",range=readxl::cell_limits(c(1,1),c(NA,NA)),
       col_names=FALSE,col_types="text",.name_repair="minimal",na=c("",".")))
-    check(ncol(a)==151L&&nrow(a)>4L&&identical(trimws(a[1,1]),country)&&
-      identical(trimws(a[3,1:3]),c("Time","Q","Y")),paste(country,"workbook schema"))
+    check(ncol(a)==151L&&nrow(a)>4L&&identical(unname(trimws(a[1,1])),country)&&
+      identical(unname(trimws(a[3,1:3])),c("Time","Q","Y")),paste(country,"workbook schema"))
     vi<-parse_vintage(a[4,4:151])
     check(length(vi)==148L&&all(!is.na(vi))&&!anyDuplicated(vi)&&
-      identical(as.character(vi),as.character(seq(as.Date("1962-02-01"),as.Date("1998-11-01"),by="quarter"))),
+      identical(unname(as.character(vi)),as.character(seq(as.Date("1962-02-01"),as.Date("1998-11-01"),by="quarter"))),
       paste(country,"148 vintage dates"))
     yy<-num(a[,3]);qq<-num(a[,2])
     ix<-which(seq_len(nrow(a))>=5L&is.finite(yy)&yy==floor(yy)&yy>=1950&yy<=1999&qq%in%1:4)
