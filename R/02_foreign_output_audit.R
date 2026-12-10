@@ -98,17 +98,39 @@ local({
   partners$first <- vapply(partners$ccode,function(cc){i<-which(is.finite(levels[[as.character(cc)]]));if(length(i))keys[min(i)]else NA_character_},character(1))
   weighted <- rep(NA_real_,N); weighted_alt <- weighted
   trade_ok <- FALSE; coverage <- NA_real_; coverage_alt <- NA_real_; national_ratio <- NA_real_; min_year_coverage <- NA_real_
-  trade_status <- "COW_DATA_UNAVAILABLE"; weights <- data.frame(ccode=integer(),exports_usd_m=double(),observed_years=integer(),eligible=logical(),fixed_weight=double())
+  trade_status <- if(file.exists(cow))"COW_ARCHIVE_IMPORT_BLOCKED"else "COW_DATA_UNAVAILABLE"; weights <- data.frame(ccode=integer(),exports_usd_m=double(),observed_years=integer(),eligible=logical(),fixed_weight=double())
   annual <- data.frame(year=1968:1972,national_exports=NA_real_,observed_bilateral=NA_real_,included_bilateral=NA_real_,bilateral_share=NA_real_,national_share=NA_real_)
   if(file.exists(cow)) {
     res <- tryCatch({
-      zip <- unzip(cow,list=TRUE); dn <- zip$Name[grepl("Dyadic.*\\.csv$",zip$Name,ignore.case=TRUE)]
-      nn <- zip$Name[grepl("National.*\\.csv$",zip$Name,ignore.case=TRUE)]
-      stopifnot(length(dn)==1L,length(nn)==1L)
-      tmp <- tempfile("cow_");dir.create(tmp)
-      unzip(cow,files=c(dn,nn),exdir=tmp)
-      d <- rd(file.path(tmp,dn)); nat <- rd(file.path(tmp,nn))
-      names(d)<-tolower(names(d));names(nat)<-tolower(names(nat))
+      zip <- unzip(cow,list=TRUE)
+      wr(zip,"cow_archive_inventory.csv")
+      # Select actual documented v4 files, excluding macOS resource forks,
+      # hidden entries and supplementary tables. Never choose an arbitrary match.
+      valid_member <- !grepl("(^|/)(__MACOSX|\\._[^/]*)(/|$)",zip$Name) & zip$Length>0
+      candidates <- zip$Name[valid_member]
+      dn <- candidates[tolower(basename(candidates))=="dyadic_cow_4.0.csv"]
+      nn <- candidates[tolower(basename(candidates))=="national_cow_4.0.csv"]
+      if(length(dn)!=1L||length(nn)!=1L) {
+        # Allow filename variants only when their contents have the documented
+        # unique master-table schemas, not just a broad filename match.
+        csv <- candidates[grepl("\\.csv$",candidates,ignore.case=TRUE)]
+        headers <- lapply(csv,function(member){
+          con <- unz(cow,member,open="r")
+          on.exit(close(con))
+          tryCatch(tolower(trimws(names(read.csv(con,nrows=0,check.names=FALSE)))),error=function(e)character())
+        })
+        dn <- csv[vapply(headers,function(h)all(c("ccode1","ccode2","year","flow1","flow2")%in%h),logical(1))]
+        nn <- csv[vapply(headers,function(h)all(c("ccode","year","exports")%in%h)&&!"ccode1"%in%h,logical(1))]
+      }
+      if(length(dn)!=1L||length(nn)!=1L)stop("Ambiguous master tables: dyadic=",paste(dn,collapse=";"),
+        "; national=",paste(nn,collapse=";"),". See cow_archive_inventory.csv")
+      wr(data.frame(role=c("dyadic","national"),member=c(dn,nn)),"cow_selected_members.csv")
+      read_member <- function(member) {
+        con<-unz(cow,member,open="r");on.exit(close(con))
+        read.csv(con,stringsAsFactors=FALSE,check.names=FALSE,na.strings=c("","NA","."))
+      }
+      d <- read_member(dn); nat <- read_member(nn)
+      names(d)<-tolower(trimws(names(d)));names(nat)<-tolower(trimws(names(nat)))
       stopifnot(all(c("ccode1","ccode2","year","flow1","flow2")%in%names(d)),all(c("ccode","year","exports")%in%names(nat)))
       d <- d[d$year%in%1964:1972&(d$ccode1==140|d$ccode2==140),,drop=FALSE]
       f <- ifelse(d$ccode1==140,d$flow2,d$flow1);f[!is.finite(f)|f<0]<-NA_real_
@@ -148,7 +170,7 @@ local({
         }
         v
       }
-      result <- list(w=w,w0=w0,index=index(w),index0=index(w0),tr=tr);unlink(tmp,recursive=TRUE);result
+      list(w=w,w0=w0,index=index(w),index0=index(w0),tr=tr)
     },error=function(e){message("COW construction blocked: ",conditionMessage(e));NULL})
     if(!is.null(res)) {
       weights<-res$w$a;annual<-res$w$year;weighted<-res$index;weighted_alt<-res$index0
@@ -354,13 +376,54 @@ local({
   }
   note("Kilian2009","https://users.ssc.wisc.edu/~behansen/econometrics/",kt)
   structural<-data.frame(quarter=keys,global_demand_24=NA_real_,global_demand_12=NA_real_,global_demand_6=NA_real_)
-  svar_status<-"KILIAN_INPUT_UNAVAILABLE";svar_diag<-data.frame()
+  svar_status<-if(file.exists(kt))"KILIAN_IMPORT_BLOCKED"else "KILIAN_INPUT_UNAVAILABLE";svar_diag<-data.frame()
   if(file.exists(kt)) {
     v<-tryCatch({
-      x<-tryCatch(read.table(kt,header=FALSE),error=function(e)NULL)
-      if(is.null(x)||nrow(x)!=419L||ncol(x)!=3L||!all(vapply(x,is.numeric,logical(1))))x<-read.table(kt,header=TRUE)
-      stopifnot(nrow(x)==419L,ncol(x)==3L,all(vapply(x,is.numeric,logical(1))),all(is.finite(as.matrix(x))))
-      as.matrix(x)
+      md0<-seq(as.Date("1973-02-01"),as.Date("2007-12-01"),by="month")
+      preview<-readLines(kt,n=8L,warn=FALSE)
+      writeLines(preview,file.path(out,"kilian_input_preview.txt"))
+      # Hansen describes Oil, Output, Price and an optional monthly time index.
+      # Try whitespace, comma and tab layouts, with and without headers.
+      parse_month <- function(x){
+        x<-tolower(trimws(as.character(x)));x<-gsub('"',"",x,fixed=TRUE)
+        expected<-format(md0,"%Y-%m")
+        ym<-paste0(format(md0,"%Y"),"m",as.integer(format(md0,"%m")))
+        ym0<-paste0(format(md0,"%Y"),"m",format(md0,"%m"))
+        ymslash<-paste0(format(md0,"%Y"),"/",as.integer(format(md0,"%m")))
+        if(identical(x,ym)||identical(x,ym0)||identical(x,expected)||
+          identical(x,format(md0,"%Y-%m-%d"))||identical(x,ymslash))return(TRUE)
+        z<-suppressWarnings(as.numeric(x))
+        stata<-12*(as.integer(format(md0,"%Y"))-1960)+as.integer(format(md0,"%m"))-1L
+        yyyymm<-as.integer(format(md0,"%Y%m"))
+        isTRUE(all(is.finite(z))&&(all(z==stata)||all(z==yyyymm)))
+      }
+      ans<-NULL;chosen_layout<-NULL
+      for(sep in c("","\\t",","))for(header in c(TRUE,FALSE)){
+        x<-tryCatch(read.table(kt,header=header,sep=if(sep=="\\t")"\t"else sep,
+          stringsAsFactors=FALSE,check.names=FALSE,comment.char="",fill=FALSE),error=function(e)NULL)
+        if(is.null(x)||nrow(x)!=419L||!ncol(x)%in%c(3L,4L))next
+        nm<-tolower(trimws(names(x)))
+        if(all(c("oil","output","price")%in%nm)){
+          idx<-match(c("oil","output","price"),nm)
+          timeidx<-setdiff(seq_len(ncol(x)),idx)
+          if(length(timeidx)&&!parse_month(x[[timeidx]]))next
+        }else if(!header&&ncol(x)==3L){
+          # Documented headerless text order; exact row count required.
+          idx<-1:3
+        }else if(!header&&ncol(x)==4L&&parse_month(x[[1]])){
+          idx<-2:4
+        }else next
+        y<-suppressWarnings(sapply(x[idx],function(a)as.numeric(as.character(a))))
+        if(!identical(dim(y),c(419L,3L))||!all(is.finite(y)))next
+        ans<-y;chosen_layout<-data.frame(header=header,separator=if(sep=="")"whitespace"else sep,
+          input_columns=ncol(x),source_columns=paste(names(x)[idx],collapse=";"),
+          time_index=if(ncol(x)==4L)"verified against exact calendar"else "documented row order")
+        break
+      }
+      if(is.null(ans))stop("No verified 419-row Oil/Output/Price layout. See kilian_input_preview.txt; do not guess columns.")
+      wr(chosen_layout,"kilian_import_layout.csv")
+      check(nrow(ans)==419L&&ncol(ans)==3L,"Kilian 419 monthly observations and three documented variables")
+      ans
     },error=function(e){message("Kilian input rejected: ",conditionMessage(e));NULL})
     if(!is.null(v)){
       md<-seq(as.Date("1973-02-01"),as.Date("2007-12-01"),by="month")
@@ -371,6 +434,9 @@ local({
         X<-do.call(cbind,lapply(seq_len(p),function(k)v[(p+1L-k):(nrow(v)-k),,drop=FALSE]))
         X<-cbind(1,X);Y<-v[(p+1L):nrow(v),,drop=FALSE]
         ff<-lm.fit(X,Y);U<-ff$residuals
+        check(ff$rank==ncol(X),paste("SVAR full-rank regressors, lag",p))
+        A<-t(ff$coefficients[-1,,drop=FALSE]);comp<-rbind(A,cbind(diag(3*(p-1)),matrix(0,3*(p-1),3)))
+        var_root<-max(Mod(eigen(comp,only.values=TRUE)$values))
         S<-crossprod(U)/nrow(U);B<-t(chol(S));E<-t(solve(B,t(U)))
         check(max(abs(E%*%t(B)-U))<1e-8,paste("SVAR innovations reconstruct reduced form, lag",p))
         check(max(abs(crossprod(E)/nrow(E)-diag(3)))<1e-8,paste("SVAR standardized shocks orthogonal, lag",p))
@@ -380,7 +446,7 @@ local({
           a<-z[ms$quarter==k];if(length(a)==3L&&all(is.finite(a)))sum(a)/sqrt(3)else NA_real_
         },numeric(1))
         svar_diag<-rbind(svar_diag,data.frame(lags=p,n=nrow(U),first_month=as.character(md[p+1L]),
-          impact_activity=B[2,2],impact_real_oil_price=B[3,2],complete_paper_quarters=sum(is.finite(structural[[paste0("global_demand_",p)]]))))
+          max_companion_modulus=var_root,stationary=var_root<1,impact_activity=B[2,2],impact_real_oil_price=B[3,2],complete_paper_quarters=sum(is.finite(structural[[paste0("global_demand_",p)]]))))
       }
       wr(ms,"structural_monthly_shocks.csv");wr(svar_diag,"structural_var_diagnostics.csv")
       svar_status<-"RECURSIVELY_IDENTIFIED_COMMODITY_DEMAND_NOT_GENERIC_GDP_SHOCK"
