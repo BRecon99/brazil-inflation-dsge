@@ -110,26 +110,35 @@ local({
       candidates <- zip$Name[valid_member]
       dn <- candidates[tolower(basename(candidates))=="dyadic_cow_4.0.csv"]
       nn <- candidates[tolower(basename(candidates))=="national_cow_4.0.csv"]
-      if(length(dn)!=1L||length(nn)!=1L) {
-        # Allow filename variants only when their contents have the documented
-        # unique master-table schemas, not just a broad filename match.
-        csv <- candidates[grepl("\\.csv$",candidates,ignore.case=TRUE)]
-        headers <- lapply(csv,function(member){
-          con <- unz(cow,member,open="r")
-          on.exit(close(con))
-          tryCatch(tolower(trimws(names(read.csv(con,nrows=0,check.names=FALSE)))),error=function(e)character())
+      # read.csv may seek backwards while reading a header. ZIP connections
+      # do not support seek; extract only verified members to a temporary
+      # directory, read regular files, and clean up even if parsing fails.
+      read_members <- function(members,headers_only=FALSE) {
+        stopifnot(length(members)>0L,all(members%in%candidates),
+          !any(grepl("(^|/)[.][.](/|$)|^/|^[A-Za-z]:|\\\\",members)))
+        tmp<-tempfile("cow_");dir.create(tmp)
+        on.exit(unlink(tmp,recursive=TRUE),add=TRUE)
+        unzip(cow,files=members,exdir=tmp)
+        paths<-file.path(tmp,members)
+        stopifnot(all(file.exists(paths)),
+          all(file.info(paths)$size==zip$Length[match(members,zip$Name)]))
+        lapply(paths,function(p){
+          if(headers_only)return(tryCatch(tolower(trimws(names(read.csv(p,nrows=0,check.names=FALSE)))),error=function(e)character()))
+          read.csv(p,stringsAsFactors=FALSE,check.names=FALSE,na.strings=c("","NA","."))
         })
+      }
+      if(length(dn)!=1L||length(nn)!=1L) {
+        csv <- candidates[grepl("\\.csv$",candidates,ignore.case=TRUE)]
+        headers <- read_members(csv,headers_only=TRUE)
         dn <- csv[vapply(headers,function(h)all(c("ccode1","ccode2","year","flow1","flow2")%in%h),logical(1))]
         nn <- csv[vapply(headers,function(h)all(c("ccode","year","exports")%in%h)&&!"ccode1"%in%h,logical(1))]
       }
       if(length(dn)!=1L||length(nn)!=1L)stop("Ambiguous master tables: dyadic=",paste(dn,collapse=";"),
         "; national=",paste(nn,collapse=";"),". See cow_archive_inventory.csv")
       wr(data.frame(role=c("dyadic","national"),member=c(dn,nn)),"cow_selected_members.csv")
-      read_member <- function(member) {
-        con<-unz(cow,member,open="r");on.exit(close(con))
-        read.csv(con,stringsAsFactors=FALSE,check.names=FALSE,na.strings=c("","NA","."))
-      }
-      d <- read_member(dn); nat <- read_member(nn)
+      tables<-read_members(c(dn,nn))
+      d<-tables[[1]];nat<-tables[[2]]
+      check(nrow(d)>0L&&nrow(nat)>0L,"COW master tables extracted and read from regular files")
       names(d)<-tolower(trimws(names(d)));names(nat)<-tolower(trimws(names(nat)))
       stopifnot(all(c("ccode1","ccode2","year","flow1","flow2")%in%names(d)),all(c("ccode","year","exports")%in%names(nat)))
       d <- d[d$year%in%1964:1972&(d$ccode1==140|d$ccode2==140),,drop=FALSE]
