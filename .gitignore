@@ -35,3 +35,15 @@ data/raw/IGPC_ipeadata.csv
 
 # Redundant extracted archive (canonical data/raw/conjuntura_1977_04/ retained)
 /Conjuntura_1977_Archive_R_Integration/
+
+# Local audit inputs and outputs
+/data/raw/script01_audit/
+/output/estimates/script01/
+/data/raw/script02_audit/
+/output/estimates/script02/
+/output/estimates/script03/
+/data/raw/script04_audit/
+/output/estimates/script04/
+/output/estimates/script04i/
+/data/raw/script05_audit/
+/output/estimates/script05/
