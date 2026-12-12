@@ -1,7 +1,7 @@
 # Script 06 — targeted trade, fuel and expenditure accounting audit
 
 ## Scope and Git history
-Standalone R/06_trade_fuel_accounting_audit.R; generated files output/estimates/script06/. Combines completed Script04/04.1 and Script05 branches using their exact final commits as parents; canonical baseline, registry and original scripts untouched. Local upstream audit outputs needed; regenerate 04i/05 using existing scripts if absent. Local R and binary workbook inspection pending. No capital accumulation introduced.
+Standalone R/06_trade_fuel_accounting_audit.R; generated files output/estimates/script06/. Combines completed Script04/04.1 and Script05 branches using their exact final commits as parents; canonical baseline, registry and original scripts untouched. Local upstream audit outputs needed; regenerate 04i/05 using existing scripts if absent. Local R execution and binary workbook inspection completed. No capital accumulation introduced.
 
 ## Sources
 IBGE I.2.1 nominal GDP, goods/services exports/imports and household/private consumption. Direct label and numerical matching to committed 1964–80 trade data and 1967–72 Script07 consumption anchors; fiscal denominator matches at factor 1000. Attempt uniquely labelled general government consumption, fixed capital formation, inventory changes and total capital formation on same workbook. Preserve label/row inventory and report ambiguity or missing series; no residual labelled as observed investment. If government consumption label unavailable, explicit fiscal workbook bridge. Directly check expenditure identity when total investment available; historical discrepancies remain diagnostics rather than silently adjusted.
@@ -19,3 +19,53 @@ Nominal GDP=final expenditures+exports-imports at consistent national-account va
 
 ## Completion gate
 Core validations and output read-back must pass locally. If total investment label unresolved or expenditure gap substantial, inspect the printed source inventory before declaring full observed expenditure accounting verified. No source or live model promotion solely based on inflation fit. 
+
+## Final local validation - 2026-12-12
+
+Status: CORE VALIDATION PASSED.
+
+All 18 expected audit outputs were generated.
+All upstream database, calibration, registry and model hashes remained unchanged.
+
+### GDP and source reconciliation
+
+- Fiscal GDP conversion factor: 1000.
+- All 17 Paper I observations agree numerically.
+- All five steady-state observations agree numerically.
+- Eleven pre-1964 discrepancies preserved.
+- Maximum historical relative discrepancy: 0.05599104 percent.
+- Cause of historical discrepancies remains unverified.
+
+### Direct IBGE expenditure observations
+
+- Sheet I.2.1 year axis verified, including original year footnotes.
+- GDP row 11; household consumption row 14.
+- Government consumption row 15; fixed investment row 16.
+- Inventory changes row 17; exports row 18; imports row 19.
+- Published expenditure GDP row 21.
+- Total investment reconstructed from fixed formation and inventories.
+- Negative inventory change in 1979 preserved.
+- Maximum original component discrepancy: 0.001640804 percent of GDP.
+- No artificial adjustment to historical expenditure observations.
+
+### Structural accounting results
+
+- Original residual consumption share: 0.7781620666.
+- Observed household consumption share: 0.6907413764.
+- Conditional domestic household consumption bridge: 0.6802831024.
+- Residual minus domestic household bridge: 0.097878964.
+- Conditional SOE residual: 0.751467090.
+- Represented net exports: 0.020543809.
+- Observed national-account net exports: -0.009025001.
+- Omitted import bridge: 0.029568810.
+- These are level-accounting diagnostics, not model predictions.
+
+### Decisions
+
+- Original calibration retained.
+- Preferred fuel-weight candidate: 0.2143210192.
+- SOE investment candidate: 0.0266949768.
+- Fuel and SOE candidates not promoted to the canonical model.
+- Resource accounting and price mapping deferred to structural review.
+- No structural hypotheses accepted or rejected solely from this audit.
+- Script 06 core data audit closed.
