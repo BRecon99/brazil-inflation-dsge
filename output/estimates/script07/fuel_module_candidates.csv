@@ -1,0 +1,4 @@
+"parameter","estimate","sample","status","scope"
+"omega_fuel",0.21432101923183,"1968-1972","approved_architecture_weight_candidate","Z_composite_definition_only"
+"z_fuel_y",0.00768417216381474,"1968-1972","conditional_GDP_share","Z_composite_definition_only"
+"z_nonfuel_y",0.0281693908294762,"1968-1972","conditional_GDP_share","Z_composite_definition_only"

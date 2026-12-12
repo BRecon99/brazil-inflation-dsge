@@ -1,0 +1,4 @@
+"scenario","mu","z_y","gross_output_over_GDP","z_over_gross_revenue","implied_markup_ratio_of_baseline_means","status"
+"legacy",0.0682787275040418,0.035853562993291,1.03585356299329,0.0346125787217312,1.972656474196,"diagnostic_only_aggregate_perimeter_and_markup_unverified"
+"MM_consistent",0.0792449840537982,0.035853562993291,1.03585356299329,0.0346125787217312,2.28948512304993,"diagnostic_only_aggregate_perimeter_and_markup_unverified"
+"IBGE_cross_source",0.0797838751088948,0.035853562993291,1.03585356299329,0.0346125787217312,2.30505434889205,"diagnostic_only_aggregate_perimeter_and_markup_unverified"
