@@ -51,6 +51,17 @@ A0 frozen. A1 endogenous reserves with unrestricted target implementation. A2 pa
 
 Keep two cross-paper hypotheses falsifiable. Petrodollar inflows may cushion immediate pressure while raising future exposure. Sterilization may shift the burden into future fiscal servicing depending on returns, maturity and rollover. Run matched experiments for oil × II PND, wage indexation × accommodation, oil × sterilization, petrodollars × public investment, petrodollars × sterilization, global rates × gross debt, reserves × premium, sterilization × future servicing, PAEG × policy regime and FX × wage indexation. Also compare oil, export and foreign-rate shocks with CA loading off/on and credit-supply shocks. Separate 1964–67, 1968–72, 1973–74, 1975–78 and 1979–80 descriptively. Reserve the 1982 rupture for Paper II.
 
+## Domestic debt research question D04 and Script 13 return checks
+
+- [ ] D04. Did increasing debt indexation reduce the government's ability to liquidate domestic debt through unexpected inflation, thereby increasing subsequent financing pressures? See D03 and D04 in the claims matrix. Compare identical inflation surprises on inherited portfolios, holding maturity and starting market value fixed. Vary the predetermined effective indexed share and lag of correction. Separate the real valuation effect from cash payments and track new borrowing, BCB credit and monetary financing over one to four quarters. Test indexation crossed with accommodation. Reject the full chain if smaller erosion fails to raise financing requirements. Control primary balances, output growth, refinancing conditions and changes in investor demand. Use prior information to estimate surprises and flag weak historical identification.
+
+Before selecting rdom_ss in Script 13, revisit 09 if any mapping fails. Keep 1.019141% quarterly as the historical benchmark.
+
+- [ ] 13-R1. Separate the observed overnight money-market proxy from the policy instrument. Check timing, market access and the 1974 start.
+- [ ] 13-R2. Identify the household savings return and consistent Euler discount factor. Compare accessible instruments, ex-ante inflation, maturity, compounding and taxes against the ex-post ORTN/LTN proxy.
+- [ ] 13-R3. Reconcile the effective Treasury servicing cost with issue discounts, indexed principal, coupons and maturities. Separate gross Treasury from consolidated outside-sector payments. Avoid charging monetary correction twice.
+- [ ] 13-R4. Test whether one steady-state return can serve all roles. Compare 1968–72 with adjacent windows and instrument weights, the Fisher relation, MIU opportunity cost and the return on sterilization securities. If incompatible, reopen 09 before 99 and document any supported spread or revised mapping.
+
 ## Sequence and completion
 
 Resume 008/08, 009/09, 010/10, 011/11, 012/12, 013/013a/13, 014/14/14a and 99. Add 015/15 monetary accounts and sterilization, 016/16 credit supply and UIP, 17 joint FX policy, 18 stock-flow checks and 19 architecture comparison only if existing scripts cannot cover them cleanly. Preserve original repository paths. Test the partial block before full integration.
