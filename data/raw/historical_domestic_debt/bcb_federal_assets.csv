@@ -1,0 +1,14 @@
+date,unit,security_asset_m,conta_movimento_m,scope,source
+1968-12-31,NCr,1696.86651431,3166.26585427,federal_components,https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/BD196812DF-BCB%201968%20-%2031.12.1968.pdf
+1969-12-31,NCr,1681.59721256,6021.20084363,federal_components,https://aprendervalor.bcb.gov.br/content/acessoinformacao/balanceteslai/BD196912DF-BCB%201969%20-%2031.12.1969.pdf
+1970-12-31,Cr,1857.54947364,9011.547024,federal_securities,https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/BD197012DF-BCB%201970%20-%2031.12.1970.pdf
+1971-12-31,Cr,3322.24268571,10806.56708775,federal_securities,https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/BD197112DF-BCB%201971%20-%2031.12.1971.pdf
+1972-12-29,Cr,2249.28307632,12928.36831809,federal_securities,https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/BD197212DF-BCB%201972%20-%2031.12.1972.pdf
+1973-12-31,Cr,4928.17604637,14351.10923538,federal_securities,https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/BD197312DF-BCB%201973%20-%2031.12.1973.pdf
+1974-12-31,Cr,427.79077676,15719.21471399,federal_securities,https://bcb.gov.br/content/acessoinformacao/balanceteslai/BD197412DF-BCB%201974%20-%2031.12.1974.pdf
+1975-12-31,Cr,16980.21891885,48872.34213089,federal_securities,https://www.bcb.gov.br/htms/inffina/be197512/BCB%201975%20-%2031.12.1975.pdf
+1976-12-31,Cr,8195.0110071,68736.66798898,federal_securities,https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/BD197612DF-BCB%201976%20-%2031.12.1976.pdf
+1977-12-30,Cr,36507.56050056,122436.035822,federal_securities,https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/BD197712DF-BCB%201977%20-%2031.12.1977.pdf
+1978-12-29,Cr,67900,200400,operations_scan_approx_100m,https://periodicos.fgv.br/rce/article/download/72187/69536/149660#page=5
+1979-12-31,Cr,124500,173700,operations_scan_approx_100m,https://periodicos.fgv.br/rce/article/download/72571/69836/150450#page=8
+1980-09-30,Cr,96600,194400,operations_scan_approx_100m,https://periodicos.fgv.br/rce/article/download/72936/70121/151323#page=5
