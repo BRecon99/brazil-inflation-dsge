@@ -1,6 +1,8 @@
 # =============================================================================
 # SCRIPT 13 -- MONETARY POLICY DIAGNOSTICS AND CANDIDATE CALIBRATION (Paper I)
 # ARCHIVAL REVISION 2 -- December 2026; requires revised Script 013.
+# Review 13-R1 through 13-R4 and D04 in docs/paper1_monetary_external_review_register.md
+# before adopting rdom_ss. Reopen Script 09 if return mappings conflict.
 # Base R. Run from repository root after Script 013. No live model changes.
 # Observed overnight rate is a market proxy, NOT an identified policy instrument.
 # All rates/log inflation/depreciation: quarterly decimal log units.
