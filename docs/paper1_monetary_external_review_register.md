@@ -62,6 +62,18 @@ Before selecting rdom_ss in Script 13, revisit 09 if any mapping fails. Keep 1.0
 - [ ] 13-R3. Reconcile the effective Treasury servicing cost with issue discounts, indexed principal, coupons and maturities. Separate gross Treasury from consolidated outside-sector payments. Avoid charging monetary correction twice.
 - [ ] 13-R4. Test whether one steady-state return can serve all roles. Compare 1968–72 with adjacent windows and instrument weights, the Fisher relation, MIU opportunity cost and the return on sterilization securities. If incompatible, reopen 09 before 99 and document any supported spread or revised mapping.
 
+## Approved domestic bond design and Paper II hypotheses
+
+The preferred research design keeps one domestic claim. Compare B0 nominal, B1 full contemporaneous correction on the indexed share, and B2 lagged imperfect correction (preferred candidate). Keep separate rules for wage, price and bond resetting. A common lag structure is an analogy, with contract-specific timing and coverage. See [09.5 and 09.6](script09_bond_euler.md). No new optimizing bank, firm debt choice or capital stock. Keep D04 and 13-R1 to R4 open.
+
+For the late 1980s, record the following as untested Paper II hypotheses. Use data from that period before transferring any calibration. Compare interactions at common shocks, initial conditions and fiscal paths. Test alternative external disruptions and fiscal shocks.
+
+- [ ] II-1. Did wage and price indexation reinforce one another? Run a two-by-two comparison and measure the interaction in cumulative inflation, duration, output and real wages. Check whether shortening reset intervals amplified the effect.
+- [ ] II-2. Did automatic financial correction or shorter repricing weaken the effect of a discretionary rate change on expected real returns, demand and inflation? Separate the compensating nominal adjustment from the policy innovation. Reject attenuation if real transmission remains equally strong.
+- [ ] II-3. Extend D04. Test erosion of inherited debt, rollover costs, real money demand and real seigniorage separately. Indexed alternatives may induce substitution away from base money and shrink the base for the inflation tax. Compare gross issuance revenue, real balances and net fiscal relief after servicing and sterilization costs. Higher indexed service alone does not prove lower seigniorage.
+- [ ] II-4. Did defending the crawl deplete usable reserves, raise debt relative to reserves and increase borrowing costs, depreciation pressure and inflation? Compare defense with greater flexibility under identical export, foreign-rate and credit-supply shocks. Separate intervention from valuation and debt payments. Track sterilization and the possible monetary contraction from FX sales. Test whether the change in reserves preceded the premium response.
+- [ ] II-5. Cross financial and wage-price indexation with FX defense and fiscal accommodation. Require incremental joint fit for debt service, real money balances, reserves, spreads, wages, output and prices. Retain the simpler specification if extra interactions do not help.
+
 ## Sequence and completion
 
 Resume 008/08, 009/09, 010/10, 011/11, 012/12, 013/013a/13, 014/14/14a and 99. Add 015/15 monetary accounts and sterilization, 016/16 credit supply and UIP, 17 joint FX policy, 18 stock-flow checks and 19 architecture comparison only if existing scripts cannot cover them cleanly. Preserve original repository paths. Test the partial block before full integration.
