@@ -1,0 +1,6 @@
+case,F0,D0,E0,E1,F1,D1,change_NW,change_H_B,change_H_C
+placement,100,0,5,5,100,10,0,-50,-50
+revaluation,100,10,5,8,100,10,270,0,0
+domestic_release,100,10,8,8,100,0,0,80,80
+direct_service,100,10,8,8,90,0,0,0,0
+blocked_release,100,10,8,8,100,10,0,0,0
