@@ -74,6 +74,10 @@ For the late 1980s, record the following as untested Paper II hypotheses. Use da
 - [ ] II-4. Did defending the crawl deplete usable reserves, raise debt relative to reserves and increase borrowing costs, depreciation pressure and inflation? Compare defense with greater flexibility under identical export, foreign-rate and credit-supply shocks. Separate intervention from valuation and debt payments. Track sterilization and the possible monetary contraction from FX sales. Test whether the change in reserves preceded the premium response.
 - [ ] II-5. Cross financial and wage-price indexation with FX defense and fiscal accommodation. Require incremental joint fit for debt service, real money balances, reserves, spreads, wages, output and prices. Retain the simpler specification if extra interactions do not help.
 
+## Script 10 research closeout, 23 December 2026
+
+[Audit and verification](script10_audit_closeout.md) cover M01, M03, M04 and G04. B is the preferred net FX position baseline, C the endogenous deposit challenger. Preserve gross reserves in vulnerability tests. Match deposit flows before varying behavior. Retain the 1979 break and separate policy changes from international shocks. Keep M02 and D04 open for Script 13. Do not promote a fiscal allocation, sterilization coefficient or FX deposit elasticity from these screens.
+
 ## Sequence and completion
 
 Resume 008/08, 009/09, 010/10, 011/11, 012/12, 013/013a/13, 014/14/14a and 99. Add 015/15 monetary accounts and sterilization, 016/16 credit supply and UIP, 17 joint FX policy, 18 stock-flow checks and 19 architecture comparison only if existing scripts cannot cover them cleanly. Preserve original repository paths. Test the partial block before full integration.
